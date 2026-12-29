@@ -1,6 +1,6 @@
 # Evidence and limits
 
-[Overview](../README.md) · [Method](method.md) · [Reproduction](reproduction.md) · [Daily example](walkthrough.md)
+[Overview](../README.md) · [Layout](layout.md) · [Method](method.md) · [Reproduction](reproduction.md) · [Daily example](walkthrough.md)
 
 The team measured revenue in USD using realized market prices. All local comparisons in the first two tables use the same daily solver per battery and **exclude online adaptation**. The course leaderboard used a different period and allowed updates from newly published observations.
 
@@ -24,7 +24,7 @@ The comparison changes with the split. In forward validation the lossy SPO+ mode
 [The loader](../bess/data.py) divides 2024 into 13 consecutive blocks of 28 days, with 30 days in the last block. Each evaluation block starts at 5 MWh and carries energy between consecutive days. The initial history supplies the seven days preceding January 1.
 
 - **Development.** Leave one of ten development blocks out at a time. Training may include dates later than the scored block. The nested blend scores were 96.41% / 96.43%.
-- **Forward validation.** Start with the first three development blocks and train only on earlier development blocks for each of the remaining seven. This [chronological check](../scripts/100_forward.py) reuses 198 days from 2024. It cannot establish performance in another year.
+- **Forward validation.** Start with the first three development blocks and train only on earlier development blocks for each of the remaining seven. This [chronological check](../experiments/100_forward.py) reuses 198 days from 2024. It cannot establish performance in another year.
 - **Hold-out.** The three excluded blocks are March 25–April 21, July 15–August 11 and November 4–December 1. The models fit the other 282 days. The team inspected the hold-out twice and used the second comparison to decide which blend to deploy. Treat the resulting intervals as descriptive because of this selection.
 - **Final training.** The selected models were refit on all 366 days. A replay of that year checks the software and physical constraints. It gives no independent estimate of generalization.
 
@@ -41,7 +41,7 @@ The comparison changes with the split. In forward validation the lossy SPO+ mode
 
 The seven-day baseline was already strong. The gain over it was **0.47% for lossless and 0.70% for lossy**. The lossless interval includes zero. Each gain is computed before rounding the totals, which can leave a one-dollar discrepancy.
 
-[Selection code](../bess/selection.py) resamples paired daily differences in seven-day moving blocks, with 2,000 replicates. It starts with the development winner and checks whether another candidate's entire interval against that winner is above zero. Simply picking the highest observed hold-out total would have selected a different lossless blend. The [shortlist](../results/91_holdout2/entrants.json), [scores and intervals](../results/91_holdout2/holdout2.json) and [final build record](../results/final_build2.json) preserve that distinction.
+[Selection code](../bess/selection.py) resamples paired daily differences in seven-day moving blocks, with 2,000 replicates. It starts with the development winner and checks whether another candidate's entire interval against that winner is above zero. Simply picking the highest observed hold-out total would have selected a different lossless blend. The [shortlist](../records/91_holdout2/entrants.json), [scores and intervals](../records/91_holdout2/holdout2.json) and [final build record](../records/final_build2.json) preserve that distinction.
 
 ## What changed on the course leaderboard?
 
@@ -69,7 +69,7 @@ One interpretation is that adapting to recent data becomes more useful as the tr
 
 ## Sources
 
-The development and forward comparisons, forecast errors, stress tests and course scores come from Ting-Kuan Yan and Yi Liu, *Battery Day-Ahead Market Scheduling: Decision-Focused Transformer Blend and Exact Optimization*, Cornell ECE 4800/5280 final project report, Tables 1–3 and Sections 5.5–5.6. The checkout includes local selection records and [model recipes](../results/90_full/configs/). Hidden prices, original checkpoints and the full search archive are outside the repository. The [reproduction guide](reproduction.md) describes what can be rebuilt locally.
+The development and forward comparisons, forecast errors, stress tests and course scores come from Ting-Kuan Yan and Yi Liu, *Battery Day-Ahead Market Scheduling: Decision-Focused Transformer Blend and Exact Optimization*, Cornell ECE 4800/5280 final project report, Tables 1–3 and Sections 5.5–5.6. The checkout includes local selection records and [model recipes](../configs/). Hidden prices, original checkpoints and the full search archive are outside the repository. The [reproduction guide](reproduction.md) describes what can be rebuilt locally, and [the experiment catalog](../experiments/README.md) lists the numbered restore path.
 
 ## Development and AI assistance
 

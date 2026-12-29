@@ -1,4 +1,4 @@
-"""080: quant-trading-style combinations of the strategies, shared by scripts/84 (dev) and scripts/85 (hold-out).
+"""080: quant-trading-style combinations of the strategies, shared by experiments/84 (dev) and experiments/85 (hold-out).
 
 Q1 forecast combination (equal / fixed / per-hour ridge stacking), Q2 decision-level portfolio (average the
 schedules of several strategies, then project), Q3 spread margin (charge costed at p+m, discharge credited at p-m;

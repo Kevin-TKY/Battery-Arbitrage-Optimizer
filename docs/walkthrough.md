@@ -1,6 +1,6 @@
 # A day in the market
 
-[Overview](../README.md) · [Method](method.md) · [Experiments](experiments.md) · [Environment setup](reproduction.md)
+[Overview](../README.md) · [Layout](layout.md) · [Method](method.md) · [Experiments](experiments.md) · [Environment setup](reproduction.md)
 
 ## Run the baseline
 
@@ -66,7 +66,7 @@ for model in ("mse", "spo"):
 
 ## Recreate the trace
 
-This separate demonstration uses the [plain MSE and pure SPO+ recipes](../results/90_full/configs/final_members.json). The two models share the same three-layer Transformer architecture, optimizer settings, seed 0 and 100-epoch training budget. We fitted them on January 1 through December 1, 2024 (336 days). The next 30 days used a lossless LP with no online adjustment or ensemble. These dates were also available in the original research project, so this example is for understanding the decisions and carries no claim of independent validation.
+This separate demonstration uses the [plain MSE and pure SPO+ recipes](../configs/final_members.json). The two models share the same three-layer Transformer architecture, optimizer settings, seed 0 and 100-epoch training budget. We fitted them on January 1 through December 1, 2024 (336 days). The next 30 days used a lossless LP with no online adjustment or ensemble. These dates were also available in the original research project, so this example is for understanding the decisions and carries no claim of independent validation.
 
 The recorded example used Linux CPU, Python 3.12.16, PyTorch 2.16.0, NumPy 2.3.5, SciPy 1.17.0 and pandas 2.2.3. Library versions, processor kernels and training randomness can affect a fresh run. Run the code below in a fresh Python process from the repository root. It writes to `results/walkthrough/december.csv` and leaves the published example alone.
 
@@ -85,7 +85,7 @@ from bess.data import load_market
 torch.set_num_threads(2)
 market = load_market()
 train, test = np.arange(336), np.arange(336, 366)
-recipes = json.loads(Path("results/90_full/configs/final_members.json").read_text())
+recipes = json.loads(Path("configs/final_members.json").read_text())
 series = {"actual": market.trading_prices()[test]}
 
 for cfg, label in zip(recipes[:2], ("mse", "spo")):

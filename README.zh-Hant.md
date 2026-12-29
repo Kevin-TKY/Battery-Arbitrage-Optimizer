@@ -123,7 +123,7 @@ Hold-out 的 84 天裡，組合相對 MSE 模型多賺 **587 / 598 美元**；�
 
 ## 在 CPU 上試跑
 
-使用 Python 3.11，在專案根目錄執行以下指令。專案已包含[市場資料](data/README.txt)與模型設定，程式會在本機訓練權重。
+使用 Python 3.11，在專案根目錄執行以下指令。專案已包含[市場資料](data/README.md)與模型設定，程式會在本機訓練權重。
 
 ```bash
 python3.11 -m venv .venv
@@ -133,7 +133,7 @@ python scripts/reproduce.py check
 python scripts/reproduce.py all --device cpu --smoke
 ```
 
-最後一行會讓每次訓練只跑一個 epoch，建立排程器套件，在 84 天資料上比較候選模型，並用兩種電池各回放八天。每日結果位於 `results/smoke/cpu/replay.json`。另可參閱[完整重現流程](docs/reproduction.md)，或[直接試跑不需訓練的七日平均基準](docs/walkthrough.md#run-the-baseline)。
+最後一行會讓每次訓練只跑一個 epoch，建立排程器套件，在 84 天資料上比較候選模型，並用兩種電池各回放八天。每日結果位於 `results/smoke/cpu/replay.json`。另可參閱[完整重現流程](docs/reproduction.md)，或[直接試跑不需訓練的七日平均基準](docs/walkthrough.md#run-the-baseline)。程式、權重、設定與編號實驗腳本的位置見[專案結構](docs/layout.md)。
 
 ## 團隊分工
 

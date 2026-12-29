@@ -1,0 +1,27 @@
+[project]
+name = "battery-arbitrage-optimizer"
+version = "1.0.0"
+description = "Day-ahead scheduling for a 5 MWh battery with Transformer price forecasts and LP/MILP dispatch."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "scipy>=1.11,<2.0",
+    "torch>=2.4,<3.0",
+]
+
+[project.optional-dependencies]
+reproduce = [
+    "numpy==2.2.6",
+    "scipy==1.15.3",
+    "torch==2.4.1",
+    "pandas==2.2.3",
+]
+experiments = [
+    "pandas>=2.1,<4.0",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.8",
+]
+
+[tool.setuptools]
+packages = ["bess"]

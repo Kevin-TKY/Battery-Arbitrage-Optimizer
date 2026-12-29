@@ -41,7 +41,7 @@ On the separate course leaderboard, both entries moved ahead after online adjust
 
 ## Try it on CPU
 
-From the repository root with Python 3.11, run a one-epoch integration test. The [market data](data/README.txt) and recipes are included. The driver trains the weights locally.
+From the repository root with Python 3.11, run a one-epoch integration test. The [market data](data/README.md) and recipes are included. The driver trains the weights locally.
 
 ```bash
 python3.11 -m venv .venv
@@ -51,7 +51,7 @@ python scripts/reproduce.py check
 python scripts/reproduce.py all --device cpu --smoke
 ```
 
-The last command builds the package, evaluates the shortlist over 84 days and replays eight days with both schedulers. Check `results/smoke/cpu/replay.json` for the daily results. Use [the full reproduction guide](docs/reproduction.md) for benchmark runs or [try the seven-day baseline](docs/walkthrough.md#run-the-baseline) without training.
+The last command builds the package, evaluates the shortlist over 84 days and replays eight days with both schedulers. Check `results/smoke/cpu/replay.json` for the daily results. Use [the full reproduction guide](docs/reproduction.md) for benchmark runs or [try the seven-day baseline](docs/walkthrough.md#run-the-baseline) without training. [Repository layout](docs/layout.md) shows where code, weights, configs and the numbered experiment scripts live.
 
 ## Team
 

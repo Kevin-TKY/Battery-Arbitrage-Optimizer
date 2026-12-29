@@ -1,6 +1,6 @@
 # From a price forecast to a feasible trade
 
-[Overview](../README.md) · [Experiments](experiments.md) · [Reproduction](reproduction.md)
+[Overview](../README.md) · [Layout](layout.md) · [Experiments](experiments.md) · [Reproduction](reproduction.md)
 
 Suppose the grid sells power at 40 USD/MWh now and buys it back at 43 later. A lossless battery earns 3 USD per MWh bought. At 95% efficiency in each direction, buying 1 MWh delivers only 0.9025 MWh back to the grid. The same trade **loses about 1.19 USD**. Both batteries see the same prices, yet the profitable decisions differ.
 
@@ -42,7 +42,7 @@ Each neural forecast averages three independently trained seeds (0, 1 and 2). Th
 | `tl_spo_a0.5` | Equal MSE and scaled SPO+ terms, lossless proxy | — | 12.5% |
 | Day-type mean | Matching days among the past seven | 12.5% | 25% |
 
-The three larger models use 3 layers × 128. The extra channels in `e1full_mse` are the seven-day hourly mean, standard deviation and median, yesterday's price, the forecast load anomaly and the day-type mean. See the [training recipes](../results/90_full/configs/) and [deployment manifest](../saved_models/manifest.json). The manifest alias `ebest` refers to a different member for each battery.
+The three larger models use 3 layers × 128. The extra channels in `e1full_mse` are the seven-day hourly mean, standard deviation and median, yesterday's price, the forecast load anomaly and the day-type mean. See the [training recipes](../configs/) and [deployment manifest](../saved_models/manifest.json). The manifest alias `ebest` refers to a different member for each battery.
 
 ## Daily updates
 
@@ -70,7 +70,7 @@ A failed fine-tuning step restores the original model weights and disables furth
 
 ## Calling the schedulers
 
-After a full build, import [schedule_lossless](../schedule_lossless.py) or [schedule_lossy](../schedule_lossy.py). Each function returns a finite NumPy array of shape `(24, 1)`. For a runnable synthetic example, see the [package guide](../submission_README.md).
+After a full build, import [schedule_lossless](../schedule_lossless.py) or [schedule_lossy](../schedule_lossy.py). Each function returns a finite NumPy array of shape `(24, 1)`. For a runnable synthetic example, see the [package guide](package.md).
 
 | Argument | Type and order |
 |---|---|

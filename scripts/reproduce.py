@@ -48,10 +48,10 @@ def recipes():
     for file, digest in DATA.items():
         if hashlib.sha256((ROOT / "data" / file).read_bytes()).hexdigest() != digest:
             raise ValueError(f"data/{file} does not match the released course file")
-    configs = {c["name"]: c for path in sorted((RESULTS / "90_full/configs").glob("final_members*.json"))
+    configs = {c["name"]: c for path in sorted((ROOT / "configs").glob("final_members*.json"))
                for c in read(path)}
     names = {f"{n}_{cfg_hash(c)}": n for n, c in configs.items()}
-    specs = read(RESULTS / "final_combo2.json")
+    specs = read(ROOT / "records/final_combo2.json")
     manifest = read(MANIFEST)
     aliases = {}
     for b, entry in specs.items():
@@ -125,8 +125,8 @@ def shortlist(configs):
                                  n_experts=4, top_k=2, moe_aux=0.01)
     for name in ("rank_l3.0", "moe4k2_dfl"):
         configs[name].pop("src", None)
-    members = read(RESULTS / "90h_combo/table.json")["members"]
-    entrants = read(RESULTS / "91_holdout2/entrants.json")["entrants"]
+    members = read(ROOT / "records/90h_combo/table.json")["members"]
+    entrants = read(ROOT / "records/91_holdout2/entrants.json")["entrants"]
     # The two previous blends are recorded in 90a_generalization.py (A2).
     tf = {"type": "member", "name": "tf03"}
     previous = {
@@ -174,7 +174,7 @@ def holdout(market, configs, args, out):
                     dev[b][name] += float(daily.sum())
         write(out / "dev_totals.json", dev)
     else:
-        archive = read(RESULTS / "91_holdout2/holdout2.json")["batteries"]
+        archive = read(ROOT / "records/91_holdout2/holdout2.json")["batteries"]
         dev = {b: {r["entrant"]: r["dev_total"] for r in entry["rows"]} for b, entry in archive.items()}
 
     sp = split(market.n_days)

@@ -1,6 +1,6 @@
 # Reproduce the schedulers
 
-[Overview](../README.md) · [Method and API](method.md) · [Experiment results](experiments.md) · [Daily example](walkthrough.md)
+[Overview](../README.md) · [Layout](layout.md) · [Method and API](method.md) · [Experiment results](experiments.md) · [Daily example](walkthrough.md)
 
 The checkout includes the two CSVs, model configurations and selection records. It contains no trained checkpoints. The supported path starts at the archived shortlist and trains locally. The course's hidden prices and leaderboard evaluator are unavailable.
 
@@ -15,7 +15,7 @@ python -m pip install -r requirements-reproduce.txt
 python scripts/reproduce.py check
 ```
 
-The [driver](../scripts/reproduce.py) verifies the byte-level SHA-256 checksums of the market CSVs, resolves the archived configuration hashes and checks the blend and seed paths against the [manifest](../saved_models/manifest.json). A successful check prints `Verified course CSVs and ensemble recipes` and the environment versions. Preserve the original CSV line endings.
+The [driver](../scripts/reproduce.py) verifies the byte-level SHA-256 checksums of the market CSVs, resolves the archived configuration hashes in [`configs/`](../configs/README.md) and checks the blend and seed paths against the [manifest](../saved_models/manifest.json). A successful check prints `Verified course CSVs and ensemble recipes` and the environment versions. Preserve the original CSV line endings. See [repository layout](layout.md) for where weights, records and generated outputs live.
 
 | If you want to… | Install |
 |---|---|
@@ -27,7 +27,7 @@ The [driver](../scripts/reproduce.py) verifies the byte-level SHA-256 checksums 
 
 ```bash
 python scripts/reproduce.py all --device cpu --smoke
-python scripts/89_cleanenv_check.py --zip results/smoke/cpu/submission.zip
+python scripts/check_package.py --zip results/smoke/cpu/submission.zip
 ```
 
 Smoke mode trains for one epoch per fit, runs the 84-day shortlist comparison, and replays both packaged schedulers for eight days. Check `results/smoke/cpu/replay.json` for the day count, revenue, update days and time skips. The second command tests imports and both entry points with training-only dependencies blocked. Smoke scores have no benchmark meaning. Root model files stay untouched.
@@ -51,7 +51,7 @@ For CUDA training, substitute `cuda` for `cpu` in both commands and paths. Infer
 
 A full build also copies the 12 checkpoints into the root `saved_models/` **only if no** `member_*.pt` **files are present there**. To use a specific build, import from its extracted directory. The [replay driver](../scripts/replay.py) always uses the selected build. It fails on an online fallback or failed update. For a short replay without overwriting the annual replay record, use a separate copy of the package and its parent directory.
 
-The ZIP contains inference weights, a [standalone guide](../submission_README.md) and code. It omits market CSVs. The [build script](../scripts/build_submission.py) replaces the output package directory and ZIP when rerun. Keep your own results outside generated directories.
+The ZIP contains inference weights, a [standalone guide](package.md) and code. It omits market CSVs. The [build script](../scripts/build_submission.py) replaces the output package directory and ZIP when rerun. Keep your own results outside generated directories.
 
 ### Optional selection and online experiments
 
@@ -68,11 +68,11 @@ The [online comparison](../scripts/reproduce_online.py) recalculates clipping th
 
 ```bash
 pkg=results/reproduction/cpu/submission.zip
-python scripts/89_cleanenv_check.py --zip "$pkg"
-python scripts/96_independent_check.py --zip "$pkg"
+python scripts/check_package.py --zip "$pkg"
+python scripts/check_independent.py --zip "$pkg"
 ```
 
-The [independent check](../scripts/96_independent_check.py) reads the CSVs separately, reconstructs the nine inputs, checks the battery equations, and runs stress cases including different initial energies, repeated calls and extreme price histories. It also checks checkpoint normalization statistics. The [input contract](method.md#calling-the-schedulers) explains history order and the sign convention.
+The [independent check](../scripts/check_independent.py) reads the CSVs separately, reconstructs the nine inputs, checks the battery equations, and runs stress cases including different initial energies, repeated calls and extreme price histories. It also checks checkpoint normalization statistics. The [input contract](method.md#calling-the-schedulers) explains history order and the sign convention.
 
 ## Interpreting a replay
 
@@ -91,15 +91,15 @@ The CPU retrain used Python 3.11.16, NumPy 2.4.6, SciPy 1.17.1 and pandas 3.0.5.
 
 ## Reading the research scripts
 
-The numbered files record separate experiments. Some expect intermediate predictions and logs outside this checkout. Start with the supported driver above. Use a separate checkout for exploratory scripts that write into `results/`.
+The numbered files in [`experiments/`](../experiments/README.md) record separate experiments. Some expect intermediate predictions and logs outside this checkout. Start with the supported driver above. Use a separate checkout for exploratory scripts that write into `results/`. The original command `python scripts/<name>.py` is now `python experiments/<name>.py`; experiment IDs and `results/<id>/` outputs are unchanged. See [repository layout](layout.md) for the full restore map.
 
 | Question | Starting points |
 |---|---|
-| What can simple baselines and perfect forecasts earn? | [Oracle and baseline sweeps](../scripts/00_headroom.py) |
-| Which training objective helps? | [Forecast architectures](../scripts/10_s1_configs.py), [decision losses](../scripts/20_s2_configs.py), [batched DP](../bess/dfl.py) |
+| What can simple baselines and perfect forecasts earn? | [Oracle and baseline sweeps](../experiments/00_headroom.py) |
+| Which training objective helps? | [Forecast architectures](../experiments/10_s1_configs.py), [decision losses](../experiments/20_s2_configs.py), [batched DP](../bess/dfl.py) |
 | Can we bypass price prediction? | [Direct policies](../bess/policy.py), [PPO](../bess/rl.py), [diffusion scenarios](../bess/diffusion.py) |
-| Which models complement each other? | [Blend search](../scripts/90h_combo.py), [hold-out comparison](../scripts/91_holdout2.py), [selection rule](../bess/selection.py) |
-| How does the model age? | [Forward chaining](../scripts/100_forward.py), [online comparisons](../scripts/reproduce_online.py) |
+| Which models complement each other? | [Blend search](../experiments/90h_combo.py), [hold-out comparison](../experiments/91_holdout2.py), [selection rule](../bess/selection.py) |
+| How does the model age? | [Forward chaining](../experiments/100_forward.py), [online comparisons](../scripts/reproduce_online.py) |
 
 <details>
 <summary>Optional historical neural sweeps</summary>
@@ -109,18 +109,18 @@ The early S1–S5 searches span ten folds per configuration. S2b uses S1 checkpo
 ```bash
 set -e
 device=cpu  # or cuda
-python scripts/00_headroom.py
+python experiments/00_headroom.py
 for exp in 10_s1 11_s1b 12_s1c 20_s2 21_s2b 30_s3 31_s3b 40_s4 50_s5; do
-  python "scripts/${exp}_configs.py"
+  python "experiments/${exp}_configs.py"
   pattern=chunk
   if [ "$exp" = 10_s1 ]; then pattern=neural; fi
   for config in results/"$exp"/configs/"$pattern"_*.json; do
-    python scripts/run_cv.py --exp "$exp" --configs "$config" --mode dev --seeds 0,1 --device "$device"
+    python experiments/run_cv.py --exp "$exp" --configs "$config" --mode dev --seeds 0,1 --device "$device"
   done
 done
-python scripts/aggregate.py
+python experiments/aggregate.py
 ```
 
-For later configuration families, [90c](../scripts/90c_hpsearch_configs.py) generates the hyperparameter sweep, [90r1](../scripts/90r1_configs.py) reads the earlier Transformer runs to prepare architecture and loss variants, and [90f](../scripts/90f_rl_configs.py) defines the PPO controls. The corresponding experiment names are `90c_hpsearch`, `90d_moe`, `90e_embed`, `90g_lit` and `90f_rl`. Use the CV runner with each family's `configs/all.json` and seeds 0, 1 and 2 for PPO.
+For later configuration families, [90c](../experiments/90c_hpsearch_configs.py) generates the hyperparameter sweep, [90r1](../experiments/90r1_configs.py) reads the earlier Transformer runs to prepare architecture and loss variants, and [90f](../experiments/90f_rl_configs.py) defines the PPO controls. The corresponding experiment names are `90c_hpsearch`, `90d_moe`, `90e_embed`, `90g_lit` and `90f_rl`. Use the CV runner with each family's `configs/all.json` and seeds 0, 1 and 2 for PPO.
 
 </details>

@@ -26,7 +26,7 @@ dist/
 /metadata/
 /metadata.yml
 /data/*
-!/data/README.txt
+!/data/README.md
 !/data/training_data.csv
 !/data/initial_history.csv
 /submission/
@@ -37,6 +37,7 @@ dist/
 # Checkpoints, predictions and training outputs
 /saved_models/*
 !/saved_models/manifest.json
+!/saved_models/README.md
 *.pt
 *.pt.*
 *.pth
@@ -50,19 +51,6 @@ dist/
 wandb/
 runs/
 
-# Keep only the input configurations and frozen selection records.
+# Generated experiment outputs. Frozen recipes and selection records live in configs/ and records/.
 /results/*
-!/results/final_combo2.json
-!/results/final_build2.json
-!/results/90_full/
-/results/90_full/*
-!/results/90_full/configs/
-/results/90_full/configs/*
-!/results/90_full/configs/final_members*.json
-!/results/90h_combo/
-/results/90h_combo/*
-!/results/90h_combo/table.json
-!/results/91_holdout2/
-/results/91_holdout2/*
-!/results/91_holdout2/entrants.json
-!/results/91_holdout2/holdout2.json
+!/results/README.md

@@ -1,19 +1,18 @@
-"""Assemble the evaluator-ready submission folder + zip from a manifest of trained member files.
+"""Assemble the evaluator-ready submission folder and zip from trained member files.
 
 usage: python scripts/build_submission.py --members results/.../ckpt/full_seed0.pt.final ... --kind forecast --out submission
-       [--combo-json <file>]  080: {"lossless"|"lossy": {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], ...}}};
+       [--combo-json <file>]  {"lossless"|"lossy": {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], ...}}}
        the battery entries given there are scheduled by the combo (bess.deploy builds it with bess.combo.build)
 """
-import argparse, json, shutil, zipfile, time
+import argparse
+import json
+import shutil
+import time
+import zipfile
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = sorted(p.name for p in (ROOT / "bess").glob("*.py"))     # the whole package: the included scripts import rl.py / supply.py too
-SKIP_SCRIPTS = {"team_brief_pdf.py"}        # team-brief PDF renderer (fpdf, markdown_it): report tooling, not data/training/selection code
-# small selection records, so the model-selection chain (scripts/93_final_build2.py) and the member configs ship with the code
-RECORDS = ["results/final_combo2.json", "results/final_build2.json", "results/91_holdout2/holdout2.json",
-           "results/91_holdout2/entrants.json", "results/90h_combo/table.json", "results/90_full/configs/final_members.json",
-           "results/90_full/configs/final_members2_dfl_44.json", "results/90_full/configs/final_members2_e1full_mse.json",
-           "results/90_full/configs/final_members2_e5fourier_dfl.json"]
+MODULES = sorted(p.name for p in (ROOT / "bess").glob("*.py"))
 ENTRY = '''"""Official evaluator entrypoint ({fn}). Delegates to bess.deploy (CPU, offline, no hidden files)."""
 import sys
 from pathlib import Path
@@ -43,7 +42,7 @@ def main():
     ap.add_argument("--horizon-used", type=int, default=1)
     ap.add_argument("--terminal-value", type=float, default=0.0)
     ap.add_argument("--zip", default="submission_ready.zip")
-    ap.add_argument("--combo-json", default=None, help="080 combo specs + logical member paths per battery")
+    ap.add_argument("--combo-json", default=None, help="combo specs + logical member paths per battery")
     ap.add_argument("--online-manifest", type=Path, help="copy both online strategies from this manifest")
     a = ap.parse_args()
     out = ROOT / a.out
@@ -51,56 +50,64 @@ def main():
         shutil.rmtree(out)
     (out / "bess").mkdir(parents=True)
     (out / "saved_models").mkdir()
-    (out / "scripts").mkdir()
     for m in MODULES:
         shutil.copy(ROOT / "bess" / m, out / "bess" / m)
-    for s in sorted((ROOT / "scripts").glob("*.py")):
-        if s.name not in SKIP_SCRIPTS:
-            shutil.copy(s, out / "scripts" / s.name)
-    for r in RECORDS:
-        (out / r).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / r, out / r)
     combo = json.load(open(a.combo_json)) if a.combo_json else {}
     for b in ("lossless", "lossy"):
         if b not in combo and not (a.members or getattr(a, f"members_{b}")):
             ap.error(f"{b}: give --members / --members-{b}, or a combo entry in --combo-json")
     copied = {}
+
     def copy(m):
         if m not in copied:
             dst = f"saved_models/member_{len(copied):02d}.pt"
-            shutil.copy(m, out / dst); copied[m] = dst
+            shutil.copy(m, out / dst)
+            copied[m] = dst
         return copied[m]
-    man = {"kind": a.kind, "members": [copy(m) for m in a.members], "time_limit_s": a.time_limit, "horizon_used": a.horizon_used,
-           "terminal_value": a.terminal_value, "online_bias_shrink": a.bias_shrink, "mean7_blend": a.mean7_blend,
-           "built": time.strftime("%Y-%m-%d %H:%M:%S"), "sources": {"shared": a.members, "lossless": a.members_lossless, "lossy": a.members_lossy}}
+
+    man = {
+        "kind": a.kind,
+        "members": [copy(m) for m in a.members],
+        "time_limit_s": a.time_limit,
+        "horizon_used": a.horizon_used,
+        "terminal_value": a.terminal_value,
+        "online_bias_shrink": a.bias_shrink,
+        "mean7_blend": a.mean7_blend,
+        "built": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "sources": {"shared": a.members, "lossless": a.members_lossless, "lossy": a.members_lossy},
+    }
     for b, lst in (("lossless", a.members_lossless), ("lossy", a.members_lossy)):
         if lst:
             man[f"members_{b}"] = [copy(m) for m in lst]
     if combo:
-        man["combo"] = {b: {"spec": ent["spec"], "members": {k: [copy(m) for m in v] for k, v in ent["members"].items()},
-                            "sources": ent["members"], "dev_name": ent.get("dev_name")} for b, ent in combo.items()}
+        man["combo"] = {
+            b: {
+                "spec": ent["spec"],
+                "members": {k: [copy(m) for m in v] for k, v in ent["members"].items()},
+                "sources": ent["members"],
+                "dev_name": ent.get("dev_name"),
+            }
+            for b, ent in combo.items()
+        }
     if a.online_manifest:
         settings = json.loads(a.online_manifest.read_text())
         for battery in ("lossless", "lossy"):
             if combo[battery]["spec"] != settings["combo"][battery]["spec"]:
                 ap.error(f"{battery}: blend differs from the online manifest")
-            key = f"online_{battery}"
-            man[key] = settings[key]
+            man[f"online_{battery}"] = settings[f"online_{battery}"]
     (out / "saved_models" / "manifest.json").write_text(json.dumps(man, indent=1))
     for fn, bat in (("schedule_lossless", "lossless"), ("schedule_lossy", "lossy")):
         (out / f"{fn}.py").write_text(ENTRY.format(fn=fn, battery=bat))
-    for srcs, dst in ((("requirements.txt",), "requirements.txt"), (("requirements-experiments.txt",), "requirements-experiments.txt"),
-                      (("submission_README.md", "README.md"), "README.md"), (("submission_README.zh.md", "README.zh.md"), "README.zh.md")):
-        # repository checkout: submission_README*.md; inside an extracted package the READMEs already carry their final names.
-        if dst == "README.zh.md" and not any((ROOT / c).exists() for c in srcs):
-            continue
-        src = next((ROOT / c for c in srcs if (ROOT / c).exists()), ROOT / srcs[0])
-        shutil.copy(src, out / dst)
-    if (ROOT / "requirements-reproduce.txt").is_file():
-        shutil.copy(ROOT / "requirements-reproduce.txt", out)
+    shutil.copy(ROOT / "requirements.txt", out / "requirements.txt")
+    readme = ROOT / "docs/package.md"
+    if not readme.is_file():
+        readme = ROOT / "README.md"
+    shutil.copy(readme, out / "README.md")
     (out / "data").mkdir(exist_ok=True)
-    (out / "data" / "README.txt").write_text("Place the course's training_data.csv and initial_history.csv here to retrain or replay "
-                                             "(not needed for inference).\n")
+    (out / "data" / "README.md").write_text(
+        "Place the course training_data.csv and initial_history.csv here to retrain or replay. "
+        "Inference does not need these files.\n"
+    )
     zpath = ROOT / a.zip
     if zpath.exists():
         zpath.unlink()
@@ -108,7 +115,7 @@ def main():
         for f in out.rglob("*"):
             if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
                 z.write(f, f.relative_to(out))
-    print("built", out, "->", zpath, f"{zpath.stat().st_size/1e6:.2f} MB")
+    print("built", out, "->", zpath, f"{zpath.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ SPO+ の学習時には蓄電量を離散化し、動的計画法で複数の問
 
 ## CPU で試す
 
-リポジトリのルートで Python 3.11 を使って実行します。[市場データ](data/README.txt)とモデル設定は同梱しており、重みは手元で学習します。
+リポジトリのルートで Python 3.11 を使って実行します。[市場データ](data/README.md)とモデル設定は同梱しており、重みは手元で学習します。
 
 ```bash
 python3.11 -m venv .venv
@@ -51,7 +51,7 @@ python scripts/reproduce.py check
 python scripts/reproduce.py all --device cpu --smoke
 ```
 
-最後のコマンドでは各モデルを1エポックだけ学習し、パッケージを作成します。続いて84日間のデータで候補を比較し、両部門のスケジューラをそれぞれ8日分実行します。日別の結果は `results/smoke/cpu/replay.json` に保存されます。[実験の再現手順](docs/reproduction.md)と[学習不要の7日間平均による実行例](docs/walkthrough.md#run-the-baseline)もご覧ください。
+最後のコマンドでは各モデルを1エポックだけ学習し、パッケージを作成します。続いて84日間のデータで候補を比較し、両部門のスケジューラをそれぞれ8日分実行します。日別の結果は `results/smoke/cpu/replay.json` に保存されます。[実験の再現手順](docs/reproduction.md)と[学習不要の7日間平均による実行例](docs/walkthrough.md#run-the-baseline)もご覧ください。コード、重み、設定、番号付き実験スクリプトの配置は[リポジトリ構成](docs/layout.md)を参照してください。
 
 ## チームと担当
 
