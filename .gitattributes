@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the two checksum-verified source datasets.
+/data/*.csv -text

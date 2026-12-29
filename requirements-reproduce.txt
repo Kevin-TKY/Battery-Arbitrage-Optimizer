@@ -1,0 +1,7 @@
+# CPU reference environment (Python 3.10 or 3.11).
+# NumPy, SciPy and PyTorch versions from the original submission.
+# pandas is pinned here for reading the course CSVs.
+numpy==2.2.6
+scipy==1.15.3
+torch==2.4.1
+pandas==2.2.3
