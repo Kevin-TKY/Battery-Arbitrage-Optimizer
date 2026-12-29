@@ -4,11 +4,11 @@ These JSON files are the member configurations used by the deployed blend and by
 
 | File | Members |
 |---|---|
-| `final_members.json` | Plain MSE (`tf_03`) and pure SPO+ (`tl_spo_a0`) recipes for the walkthrough |
+| `final_members.json` | Plain MSE (`tf_03`), pure SPO+ (`tl_spo_a0`) and mixed loss (`tl_spo_a0.5`) |
 | `final_members2_dfl_44.json` | Shared `dfl_44` member |
 | `final_members2_e5fourier_dfl.json` | Lossless `e5fourier_dfl` member |
 | `final_members2_e1full_mse.json` | Lossy `e1full_mse` member |
 
 `scripts/reproduce.py` hashes each recipe and matches it to the provenance folders recorded in `records/final_combo2.json`. The original training outputs lived under `results/90_full/<name>_<hash>/`. Retrain from these files; do not edit them if you want the archived hashes to match.
 
-The fourth lossy member, `tl_spo_a0.5`, is recovered from `final_members.json` by the reproduction driver.
+The walkthrough uses the first two recipes. The lossy deployment uses the mixed-loss model alongside two other neural models and a day-type anchor.

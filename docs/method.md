@@ -8,7 +8,7 @@ Suppose the grid sells power at 40 USD/MWh now and buys it back at 43 later. A l
 
 Before prices are published, the scheduler commits to all 24 hourly grid exchanges. It can use the day's forecast net load, the calendar, seven days of history, starting energy and the remaining horizon. Realized prices enter the score after dispatch and become available to the next day's forecast.
 
-The [feature builder](../bess/features.py) and [Transformer encoder](../bess/models.py) turn this information into 73 tokens.
+The [feature builder](../bess/market/features.py) and [Transformer encoder](../bess/forecasting/models.py) turn this information into 73 tokens.
 
 | Tokens | Information |
 |---|---|
@@ -22,13 +22,13 @@ The encoder attends to every input token. A shared linear layer reads each of th
 
 Mean squared error (MSE) penalizes the distance between predicted and actual prices. An error that swaps two hours in the price ranking can change the schedule, even when it barely affects MSE.
 
-[SPO+](https://doi.org/10.1287/mnsc.2020.3922) uses a surrogate for the cost of the decision made from a forecast. In [the implementation](../bess/dfl.py), each training example has prices `c`, forecast `f` and a starting energy. Let `w(x)` be the feasible grid purchases that minimize cost under prices `x`.
+[SPO+](https://doi.org/10.1287/mnsc.2020.3922) uses a surrogate for the cost of the decision made from a forecast. In [the implementation](../bess/training/dfl.py), each training example has prices `c`, forecast `f` and a starting energy. Let `w(x)` be the feasible grid purchases that minimize cost under prices `x`.
 
 1. Solve for the purchases under the true prices, `w(c)`.
 2. Solve again under the transformed prices, `w(2f − c)`, using the same battery and starting energy.
 3. Backpropagate the SPO+ subgradient `2 × (w(c) − w(2f − c))` through the forecaster. Mixed objectives also include a standardized MSE term.
 
-Training uses batched dynamic programming in PyTorch. The discrete energy grid has 11 states for the lossless proxy and 81 for the lossy proxy. Both CPU and CUDA can run these solves. At inference, [SciPy and HiGHS](../bess/solvers.py) solve a continuous-energy problem for the selected battery. The training proxy and deployment battery can differ.
+Training uses batched dynamic programming in PyTorch. The discrete energy grid has 11 states for the lossless proxy and 81 for the lossy proxy. Both CPU and CUDA can run these solves. At inference, [SciPy and HiGHS](../bess/optimization/solvers.py) solve a continuous-energy problem for the selected battery. The training proxy and deployment battery can differ.
 
 ## What goes into each forecast
 
@@ -46,7 +46,7 @@ The three larger models use 3 layers × 128. The extra channels in `e1full_mse` 
 
 ## Daily updates
 
-[The online layer](../bess/online.py) uses data revealed since the previous call. On the first day there is no residual history.
+[The online layer](../bess/forecasting/online.py) uses data revealed since the previous call. On the first day there is no residual history.
 
 - **Both tracks** subtract one quarter of the average forecast error for each hour over the last five revealed days. Each raw forecast minus actual price is clipped before averaging, at ±23.30 USD/MWh for lossless and ±17.84 for lossy. These thresholds come from the 95th percentile of absolute out-of-fold errors.
 - **Lossless only** updates private copies of six networks before blending and correcting the forecast. Once the buffer contains two eligible days, each network takes three AdamW steps on SPO+ with learning rate 0.0001 and gradient norm limit 1. The buffer holds up to 100 days. Each step uses up to 25 days. A day is excluded from the buffer if its peak absolute price exceeds three times the median daily peak over the preceding six days.
@@ -64,7 +64,7 @@ Let `p` be signed grid energy exchanged in one hour, in MWh. Positive values cha
 
 With negative prices, a relaxed model could earn money by charging and discharging simultaneously, dissipating energy through losses. The binary choice rules this out. The battery starts full and carries energy across days within a run. Each solve values only the current day, with zero terminal value. The perfect-foresight benchmark can plan across the entire evaluation block.
 
-[Deployment](../bess/deploy.py) sets a 10-second solver limit. If no schedule is returned, a grid solver provides a fallback. The [battery checks](../bess/battery.py) project each action inside the bounds with a 0.000001 MWh margin and verify the resulting trajectory at a tolerance of 0.0000001 MWh.
+[Deployment](../bess/deploy.py) sets a 10-second solver limit. If no schedule is returned, a grid solver provides a fallback. The [battery checks](../bess/optimization/battery.py) project each action inside the bounds with a 0.000001 MWh margin and verify the resulting trajectory at a tolerance of 0.0000001 MWh.
 
 A failed fine-tuning step restores the original model weights and disables further tuning for that run. A failure of the online wrapper clears its state and falls back to the raw forecast unless strict mode is enabled. Missing checkpoints, invalid inputs and failed final feasibility checks surface as errors. The [replay driver](../scripts/replay.py) checks for online failures.
 

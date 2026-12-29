@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "battery-arbitrage-optimizer"
 version = "1.0.0"
@@ -23,5 +27,9 @@ experiments = [
     "matplotlib>=3.8",
 ]
 
-[tool.setuptools]
-packages = ["bess"]
+[tool.setuptools.packages.find]
+include = ["bess", "bess.*"]
+namespaces = false
+
+[tool.ruff]
+line-length = 100

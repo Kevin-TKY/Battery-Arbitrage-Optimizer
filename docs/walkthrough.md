@@ -7,8 +7,8 @@
 From the repository root, use the [reference environment](reproduction.md#set-up-a-clean-checkout). This example uses only NumPy, SciPy and pandas. For January 1, 2024, it predicts each price by averaging the same hour over December 25–31. Both batteries begin full. The day's true prices are used only to score the finished plan.
 
 ```python
-from bess.data import load_market
-from bess.solvers import solve_lp, solve_milp
+from bess.market.data import load_market
+from bess.optimization.solvers import solve_lp, solve_milp
 
 market = load_market()
 obs = market.obs(0, s0=5.0, days_remaining=365)
@@ -68,40 +68,10 @@ for model in ("mse", "spo"):
 
 This separate demonstration uses the [plain MSE and pure SPO+ recipes](../configs/final_members.json). The two models share the same three-layer Transformer architecture, optimizer settings, seed 0 and 100-epoch training budget. We fitted them on January 1 through December 1, 2024 (336 days). The next 30 days used a lossless LP with no online adjustment or ensemble. These dates were also available in the original research project, so this example is for understanding the decisions and carries no claim of independent validation.
 
-The recorded example used Linux CPU, Python 3.12.16, PyTorch 2.16.0, NumPy 2.3.5, SciPy 1.17.0 and pandas 2.2.3. Library versions, processor kernels and training randomness can affect a fresh run. Run the code below in a fresh Python process from the repository root. It writes to `results/walkthrough/december.csv` and leaves the published example alone.
+The recorded example used Linux CPU, Python 3.12.16, PyTorch 2.16.0, NumPy 2.3.5, SciPy 1.17.0 and pandas 2.2.3. Library versions, processor kernels and training randomness can affect a fresh run. Run the [two-model comparison](../experiments/reproduction/walkthrough.py) from the repository root.
 
-```python
-import csv
-import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-import numpy as np
-import torch
-
-from bess.cv import Runner, evaluate_forecaster
-from bess.data import load_market
-
-torch.set_num_threads(2)
-market = load_market()
-train, test = np.arange(336), np.arange(336, 366)
-recipes = json.loads(Path("configs/final_members.json").read_text())
-series = {"actual": market.trading_prices()[test]}
-
-for cfg, label in zip(recipes[:2], ("mse", "spo")):
-    assert cfg["name"] == {"mse": "tf_03", "spo": "tl_spo_a0"}[label]
-    runner = Runner("walkthrough", cfg, [0], "cpu", mode="full")
-    with TemporaryDirectory() as tmp:
-        predict, _ = runner.fit(train, 0, Path(tmp) / "fit.pt", "december")
-        scores = evaluate_forecaster(predict, market, test, batteries=("lossless",))
-    series[label] = scores["pred_day0"]
-    series[label + "_mwh"] = scores["lossless"]["actions"]
-    print(label, scores["mae"], scores["lossless"]["total_revenue"])
-
-with open("results/walkthrough/december.csv", "w", newline="") as f:
-    out = csv.writer(f, lineterminator="\n")
-    out.writerow(["day", "hour", *series])
-    for i in range(len(test)):
-        for h in range(24):
-            out.writerow([i + 2, h + 1, *(float(x[i, h]) for x in series.values())])
+```bash
+python -m experiments.reproduction.walkthrough
 ```
+
+The command writes `results/walkthrough/december.csv` and leaves the published trace unchanged.

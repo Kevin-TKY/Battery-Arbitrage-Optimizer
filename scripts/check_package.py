@@ -3,10 +3,16 @@
 inputs; the schedules must be finite, shaped (24,) or (24,1) and not all zero (the all-zero schedule is the failure fallback).
 usage: python scripts/check_package.py [--zip submission_ready.zip]
 """
-import argparse, os, subprocess, sys, tempfile, zipfile
+
+import argparse
+import subprocess
+import sys
+import tempfile
+import zipfile
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
-TEST = r'''
+TEST = r"""
 import sys, os, json, importlib
 sys.path.append(os.path.expanduser("~/.local/lib/python%d.%d/site-packages" % sys.version_info[:2]))   # -I drops the user site (torch lives there)
 BLOCK = ("pandas", "sklearn", "lightgbm", "matplotlib", "seaborn", "statsmodels")
@@ -30,16 +36,25 @@ for name, fn in (("lossless", sl), ("lossy", sy)):
 loaded = [m for m in sys.modules if m.split(".")[0] in BLOCK and sys.modules[m] is not None]
 assert not loaded, loaded
 print("CLEAN-ENV OK", json.dumps(out))
-'''
+"""
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--zip", default="submission_ready.zip"); a = ap.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip", default="submission_ready.zip")
+    a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="bess_cleanenv_"))
     with zipfile.ZipFile(ROOT / a.zip) as z:
         z.extractall(tmp)
-    r = subprocess.run([sys.executable, "-I", "-c", TEST, str(tmp)], capture_output=True, text=True, cwd=tmp)
-    print(r.stdout.strip()); print(r.stderr.strip()[-2000:], file=sys.stderr)
+    r = subprocess.run(
+        [sys.executable, "-I", "-c", TEST, str(tmp)],
+        capture_output=True,
+        text=True,
+        cwd=tmp,
+        check=False,
+    )
+    print(r.stdout.strip())
+    print(r.stderr.strip()[-2000:], file=sys.stderr)
     sys.exit(r.returncode)
 
 

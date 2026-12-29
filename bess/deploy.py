@@ -3,28 +3,29 @@
 manifest = {"kind": "forecast"|"policy", "members": ["saved_models/m0.pt", ...],
             optional per-battery lists "members_lossless" / "members_lossy" (override "members" for that battery),
             "time_limit_s": 10, "horizon_used": 1, "terminal_value": 0.0,
-            "online_bias_shrink": 0.0  (>0: stateless per-hour bias correction rebuilt from the nine inputs, bess.online),
+            "online_bias_shrink": 0.0  (>0: stateless per-hour bias correction rebuilt from the nine inputs, bess.forecasting.online),
             "mean7_blend": 0.0,       (w>0: forecast = w*mean7 + (1-w)*model)
-            optional "combo": {battery: {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], "tlspo": [paths], ...}}}
-            (080: the spec is rebuilt with bess.combo.build; its logical member names map to the listed files; no caching)}
+            optional "combo": {battery: {"spec": <frozen bess.forecasting.blend spec>, "members": {"tf03": [paths], "tlspo": [paths], ...}}}
+            (080: the spec is rebuilt with bess.forecasting.blend.build; its logical member names map to the listed files; no caching)}
 Each member file: {"state": state_dict, "norm": {...}, "cfg": {...}}.
 """
+
 from __future__ import annotations
 
 import json
 import os
 from functools import lru_cache
-from pathlib import Path
+
 import numpy as np
 import torch
 
-from .battery import FEAS_TOL, P_MAX, S_MAX, eta_of, project, validate
-from .features import obs_to_inputs, stack_inputs, target_to_price
-from .models import build_model
-from .solvers import GridDP, solve_exact
-from .train import to_torch
+from bess.forecasting.inference import to_torch
+from bess.forecasting.models import build_model
+from bess.market.features import obs_to_inputs, stack_inputs, target_to_price
+from bess.optimization.battery import FEAS_TOL, P_MAX, S_MAX, eta_of, project, validate
+from bess.optimization.solvers import GridDP, solve_exact
+from bess.paths import ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
 torch.set_num_threads(2)
 
 
@@ -45,39 +46,66 @@ def _load_member(path):
 def _manifest():
     man = json.loads((ROOT / "saved_models" / "manifest.json").read_text())
     cache = {}
+
     def load(path):
         if path not in cache:
             cache[path] = _load_member(ROOT / path)
         return cache[path]
-    members = {b: [load(m) for m in man.get(f"members_{b}", man.get("members", []))] for b in ("lossless", "lossy")}
+
+    members = {
+        b: [load(m) for m in man.get(f"members_{b}", man.get("members", []))]
+        for b in ("lossless", "lossy")
+    }
     combos = {}
     for b, ent in man.get("combo", {}).items():
-        from .combo import Context, build
+        from bess.forecasting.blend import Context, build
+
         fns = {}
         for logical, paths in ent["members"].items():
             mem = [load(p) for p in paths]
-            fns[logical] = (lambda obs_list, mem=mem: np.stack([_forecast(mem, o) for o in obs_list])[:, :, :, None])
-        hist = max(cfg["hist_days"] for paths in ent["members"].values() for _, _, cfg in [load(p) for p in paths]) if ent["members"] else 2
+            fns[logical] = lambda obs_list, mem=mem: np.stack(
+                [_forecast(mem, o) for o in obs_list]
+            )[:, :, :, None]
+        hist = (
+            max(
+                cfg["hist_days"]
+                for paths in ent["members"].values()
+                for _, _, cfg in [load(p) for p in paths]
+            )
+            if ent["members"]
+            else 2
+        )
         combos[b] = build(ent["spec"], Context(fns, hist_days=hist), b) + (fns,)
     return man, members, combos
 
 
 def _forecast_fn(members, man):
     """obs_list -> (B,H,24,1) $ forecast, with the optional mean7 blend and online bias correction of the manifest."""
+
     def raw(obs_list):
         return np.stack([_forecast(members, o) for o in obs_list])[:, :, :, None]
+
     w = float(man.get("mean7_blend", 0.0))
     if w > 0:
+
         def blended(obs_list, raw=raw):
-            m7 = np.stack([np.asarray(o["past_realized_da_prices"], float).mean(1) for o in obs_list])[:, None, :, None]
+            m7 = np.stack(
+                [np.asarray(o["past_realized_da_prices"], float).mean(1) for o in obs_list]
+            )[:, None, :, None]
             p = raw(obs_list)
-            return w * m7 + (1 - w) * p[:, :1] if p.shape[1] == 1 else np.concatenate([w * m7 + (1 - w) * p[:, :1], p[:, 1:]], 1)
+            return (
+                w * m7 + (1 - w) * p[:, :1]
+                if p.shape[1] == 1
+                else np.concatenate([w * m7 + (1 - w) * p[:, :1], p[:, 1:]], 1)
+            )
+
         fn = blended
     else:
         fn = raw
     shrink = float(man.get("online_bias_shrink", 0.0))
     if shrink > 0:
-        from .online import BiasCorrected
+        from bess.forecasting.online import BiasCorrected
+
         fn = BiasCorrected(fn, max(cfg["hist_days"] for _, _, cfg in members), shrink=shrink)
     return fn
 
@@ -87,13 +115,25 @@ def _forecast(members, o, kind="forecast"):
     """Mean over members of the day-0 (and day-1 if available) price forecast, in $ (H,24)."""
     preds = []
     for model, norm, cfg in members:
-        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip"))])   # 090 E1 channels; 100 P5 clip
-        out = model(to_torch(X, "cpu")).numpy()[0, :, :, 0]            # (H,24)
+        X = stack_inputs(
+            [
+                obs_to_inputs(
+                    o,
+                    cfg["hist_days"],
+                    norm,
+                    today_channels=cfg.get("today_channels"),
+                    hist_clip=cfg.get("hist_clip"),
+                )
+            ]
+        )  # 090 E1 channels; 100 P5 clip
+        out = model(to_torch(X, "cpu")).numpy()[0, :, :, 0]  # (H,24)
         tm = cfg.get("target_mode", "mean")
         if tm == "resid_mean7":
             out = out * norm["price_std"] + X["base"][0][None]
         else:
-            out = target_to_price(out, norm, norm["price_mean"], tm)      # 100-P1 asinh inverse when needed
+            out = target_to_price(
+                out, norm, norm["price_mean"], tm
+            )  # 100-P1 asinh inverse when needed
         preds.append(out[:1] if out.shape[0] == 1 else out)
     H = min(p.shape[0] for p in preds)
     return np.mean([p[:H] for p in preds], 0)
@@ -122,8 +162,12 @@ def _check_inputs(month, day, weekday, initial_energy, fc, pf, pl, pp):
         raise ValueError(f"bad calendar inputs month={month} day={day} weekday={weekday}")
     if not -1e-6 <= initial_energy <= S_MAX + 1e-6:
         raise ValueError(f"initial_energy {initial_energy} outside [0,5]")
-    for name, arr, shape in (("net_load_forecast", fc, (24,)), ("past_net_load_forecasts", pf, (24, 7)),
-                             ("past_realized_net_load", pl, (24, 7)), ("past_realized_da_prices", pp, (24, 7))):
+    for name, arr, shape in (
+        ("net_load_forecast", fc, (24,)),
+        ("past_net_load_forecasts", pf, (24, 7)),
+        ("past_realized_net_load", pl, (24, 7)),
+        ("past_realized_da_prices", pp, (24, 7)),
+    ):
         if arr.shape != shape or not np.isfinite(arr).all():
             raise ValueError(f"{name} must be finite with shape {shape}")
 
@@ -157,12 +201,26 @@ def _next_days(m, d):
 
 
 def _make_online(spec, battery):
-    from .online import ExpertSelect, HourBias, LevelCal, LevelScaleCal, NegCal, SpoBias, StrategyHedge
+    from bess.forecasting.online import (
+        ExpertSelect,
+        HourBias,
+        LevelCal,
+        LevelScaleCal,
+        NegCal,
+        SpoBias,
+        StrategyHedge,
+    )
+
     t = spec["type"]
     if t == "hour_bias":
-        if spec.get("clip") is not None:                                       # 230: residuals clipped per hour to [-clip, clip] before averaging
-            from .online import HourBiasPlus
-            return HourBiasPlus(spec.get("shrink", 0.25), spec.get("m", 5), clip=float(spec["clip"]))
+        if (
+            spec.get("clip") is not None
+        ):  # 230: residuals clipped per hour to [-clip, clip] before averaging
+            from bess.forecasting.online import HourBiasPlus
+
+            return HourBiasPlus(
+                spec.get("shrink", 0.25), spec.get("m", 5), clip=float(spec["clip"])
+            )
         return HourBias(spec.get("shrink", 0.25), spec.get("m", 5))
     if t == "level":
         return LevelCal(spec.get("half_life", 7))
@@ -171,39 +229,72 @@ def _make_online(spec, battery):
     if t == "neg":
         return NegCal(spec["c"], spec.get("thr", 0.0))
     if t == "expert":
-        return ExpertSelect(battery, spec.get("half_life", 14), spec.get("mode", "ftl"), spec.get("tau", 20.0))
+        return ExpertSelect(
+            battery, spec.get("half_life", 14), spec.get("mode", "ftl"), spec.get("tau", 20.0)
+        )
     if t == "strategy_hedge":
-        return StrategyHedge(battery, spec.get("mode", "hedge"), spec.get("tau", 20.0), spec.get("half_life", 14))
+        return StrategyHedge(
+            battery, spec.get("mode", "hedge"), spec.get("tau", 20.0), spec.get("half_life", 14)
+        )
     if t == "spo_bias":
         return SpoBias(battery, spec.get("lr", 0.2), spec.get("clip", 20.0))
     if t == "analog_member":
-        from .online import AnalogMember
+        from bess.forecasting.online import AnalogMember
+
         lib = np.load(ROOT / spec.get("library", "saved_models/analog_library.npz"))
-        return AnalogMember(lib["fc"], lib["weekend"], lib["dev"], spec.get("K", 15), spec.get("mix", 0.15))
-    if t == "spo_finetune":                                                    # 250: in-run SPO+ fine-tuning of private member copies
-        from .combo import Context, build
-        from .online import SpoFineTuneBlend
-        man = _manifest()[0]; ent = man["combo"][battery]
-        members = {logical: [_load_member(ROOT / p) for p in paths] for logical, paths in ent["members"].items()}   # fresh copies, not the cached ones
+        return AnalogMember(
+            lib["fc"], lib["weekend"], lib["dev"], spec.get("K", 15), spec.get("mix", 0.15)
+        )
+    if t == "spo_finetune":  # 250: in-run SPO+ fine-tuning of private member copies
+        from bess.forecasting.blend import Context, build
+        from bess.forecasting.online import SpoFineTuneBlend
+
+        man = _manifest()[0]
+        ent = man["combo"][battery]
+        members = {
+            logical: [_load_member(ROOT / p) for p in paths]
+            for logical, paths in ent["members"].items()
+        }  # fresh copies, not the cached ones
 
         def make_blend(mem):
-            fns = {a: (lambda obs_list, m=m: np.stack([_forecast(m, o) for o in obs_list])[:, :, :, None]) for a, m in mem.items()}
+            fns = {
+                a: (
+                    lambda obs_list, m=m: np.stack([_forecast(m, o) for o in obs_list])[
+                        :, :, :, None
+                    ]
+                )
+                for a, m in mem.items()
+            }
             hist = max(cfg["hist_days"] for m in mem.values() for _, _, cfg in m)
             kind, obj = build(ent["spec"], Context(fns, hist_days=hist), battery)
             if kind != "forecast":
                 raise ValueError("spo_finetune needs a forecast combo")
             return lambda o: np.asarray(obj([o])[0, 0, :, 0], dtype=float)
+
         inner = _make_online(spec["inner"], battery) if spec.get("inner") else None
         tg = spec.get("time_guard")
-        return SpoFineTuneBlend(members, make_blend, battery, inner=inner, lr=spec.get("lr", 1e-4), steps=spec.get("steps", 3), guard=spec.get("guard", 3.0),
-                                buffer=spec.get("buffer", 100), freeze_after=spec.get("freeze_after"), seed=spec.get("seed", 0),
-                                time_guard=None if tg is None else (float(tg[0]), float(tg[1])), minibatch=spec.get("minibatch"),
-                                every=spec.get("every", 1), tune=spec.get("tune"))
+        return SpoFineTuneBlend(
+            members,
+            make_blend,
+            battery,
+            inner=inner,
+            lr=spec.get("lr", 1e-4),
+            steps=spec.get("steps", 3),
+            guard=spec.get("guard", 3.0),
+            buffer=spec.get("buffer", 100),
+            freeze_after=spec.get("freeze_after"),
+            seed=spec.get("seed", 0),
+            time_guard=None if tg is None else (float(tg[0]), float(tg[1])),
+            minibatch=spec.get("minibatch"),
+            every=spec.get("every", 1),
+            tune=spec.get("tune"),
+        )
     raise ValueError(f"unknown online type {t}")
 
 
 def _online_apply(battery, spec, o, p, fns):
     import copy
+
     key = (int(o["month"]), int(o["day"]), int(o["days_remaining"]))
     st = _ONLINE.get(battery)
     try:
@@ -212,12 +303,15 @@ def _online_apply(battery, spec, o, p, fns):
         w = st["w"]
         if st["last"] is not None:
             if key == st["last"] and st["snap"] is not None:
-                w = st["w"] = copy.deepcopy(st["snap"])                       # repeated call: replay from before the first one
+                w = st["w"] = copy.deepcopy(
+                    st["snap"]
+                )  # repeated call: replay from before the first one
             elif not (key[2] == st["last"][2] - 1 and key[:2] in _next_days(*st["last"][:2])):
-                w.reset()                                                      # not the next day of the same run: new run
+                w.reset()  # not the next day of the same run: new run
         st["snap"] = copy.deepcopy(w)
         if spec["type"] == "expert":
-            from .combo import daytype_fn, mean7_fn
+            from bess.forecasting.blend import daytype_fn, mean7_fn
+
             ex = {"mean7": mean7_fn([o])[0, 0, :, 0], "daytype": daytype_fn([o])[0, 0, :, 0]}
             for name, f in fns.items():
                 ex[name] = np.asarray(f([o])[0, 0, :, 0], dtype=float)
@@ -230,9 +324,11 @@ def _online_apply(battery, spec, o, p, fns):
             raise FloatingPointError("online wrapper produced a bad forecast")
         return q
     except Exception:
-        _ONLINE.pop(battery, None)                                             # explicit fallback: raw forecast, state cleared
-        _ONLINE_FALLBACKS[battery] = _ONLINE_FALLBACKS.get(battery, 0) + 1     # counted so that a check can require zero
-        if os.environ.get("BESS_ONLINE_STRICT"):                               # checks only: fail loudly instead of falling back
+        _ONLINE.pop(battery, None)  # explicit fallback: raw forecast, state cleared
+        _ONLINE_FALLBACKS[battery] = (
+            _ONLINE_FALLBACKS.get(battery, 0) + 1
+        )  # counted so that a check can require zero
+        if os.environ.get("BESS_ONLINE_STRICT"):  # checks only: fail loudly instead of falling back
             raise
         return np.asarray(p, dtype=float)
 
@@ -241,18 +337,32 @@ def _solve(p, s0, battery, eta, man):
     """Exact daily LP/MILP on the forecast p; if HiGHS returns no solution at all, the grid DP (always feasible) solves it instead."""
     if not np.isfinite(p).all():
         raise FloatingPointError(f"non-finite price forecast for the {battery} battery: {p}")
-    r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
+    r = solve_exact(
+        p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10))
+    )
     if r.get("actions") is None:
         r = GridDP(eta, 0.0125).solve(p, s0)
     return np.asarray(r["actions"][:24], dtype=float)
 
 
-def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_load_forecast,
-             past_net_load_forecasts, past_realized_net_load, past_realized_da_prices):
+def schedule(
+    battery,
+    month,
+    day,
+    weekday,
+    initial_energy,
+    days_remaining,
+    net_load_forecast,
+    past_net_load_forecasts,
+    past_realized_net_load,
+    past_realized_da_prices,
+):
     """Nine official inputs -> feasible (24,1) schedule. Errors are raised, not hidden: a broken package or malformed input
     fails visibly (the course Validator reports it) instead of silently trading zero."""
     eta = eta_of(battery)
-    month, day, weekday = (int(_scalar(v, n)) for v, n in ((month, "month"), (day, "day"), (weekday, "weekday")))
+    month, day, weekday = (
+        int(_scalar(v, n)) for v, n in ((month, "month"), (day, "day"), (weekday, "weekday"))
+    )
     ie = _scalar(initial_energy, "initial_energy")
     dr = int(_scalar(days_remaining, "days_remaining"))
     fc = np.asarray(net_load_forecast, dtype=float).reshape(24)
@@ -261,9 +371,17 @@ def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_l
     pp = np.asarray(past_realized_da_prices, dtype=float).reshape(24, 7)
     _check_inputs(month, day, weekday, ie, fc, pf, pl, pp)
     s0 = float(np.clip(ie, 0.0, S_MAX))
-    o = dict(month=month, day=day, weekday=weekday, initial_energy=s0,
-             days_remaining=max(0, dr), net_load_forecast=fc.reshape(24, 1),
-             past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
+    o = dict(
+        month=month,
+        day=day,
+        weekday=weekday,
+        initial_energy=s0,
+        days_remaining=max(0, dr),
+        net_load_forecast=fc.reshape(24, 1),
+        past_net_load_forecasts=pf,
+        past_realized_net_load=pl,
+        past_realized_da_prices=pp,
+    )
     man, all_members, combos = _manifest()
     members = all_members[battery]
     if battery in combos:
@@ -279,18 +397,20 @@ def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_l
     elif man.get("kind") == "policy":
         a = _policy_raw(members, o, battery)
     else:
-        p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
+        p = _forecast_fn(members, man)([o])[0, :, :, 0]  # (H,24)
         h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
         tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
         pv = p[:h].reshape(-1)
         if not np.isfinite(pv).all():
             raise FloatingPointError(f"non-finite price forecast for the {battery} battery")
-        r = solve_exact(pv, s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))
+        r = solve_exact(
+            pv, s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10))
+        )
         if r.get("actions") is None:
             r = GridDP(eta, 0.0125).solve(pv, s0)
         a = np.asarray(r["actions"][:24], dtype=float)
     if a.size < 24 or not np.isfinite(a[:24]).all():
         raise FloatingPointError(f"{battery}: scheduler produced a non-finite or short schedule")
-    a = project(a.reshape(-1)[:24], s0, eta)        # sequential clip with a 1e-6 MWh interior margin
-    validate(a, s0, eta, tol=FEAS_TOL)              # official tolerance 1e-7 (course announcement)
+    a = project(a.reshape(-1)[:24], s0, eta)  # sequential clip with a 1e-6 MWh interior margin
+    validate(a, s0, eta, tol=FEAS_TOL)  # official tolerance 1e-7 (course announcement)
     return a.reshape(24, 1)

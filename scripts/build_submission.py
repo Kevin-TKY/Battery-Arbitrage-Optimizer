@@ -1,9 +1,10 @@
 """Assemble the evaluator-ready submission folder and zip from trained member files.
 
 usage: python scripts/build_submission.py --members results/.../ckpt/full_seed0.pt.final ... --kind forecast --out submission
-       [--combo-json <file>]  {"lossless"|"lossy": {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], ...}}}
-       the battery entries given there are scheduled by the combo (bess.deploy builds it with bess.combo.build)
+       [--combo-json <file>]  {"lossless"|"lossy": {"spec": <frozen bess.forecasting.blend spec>, "members": {"tf03": [paths], ...}}}
+       the battery entries given there are scheduled by the combo (bess.deploy builds it with bess.forecasting.blend.build)
 """
+
 import argparse
 import json
 import shutil
@@ -12,21 +13,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = sorted(p.name for p in (ROOT / "bess").glob("*.py"))
-ENTRY = '''"""Official evaluator entrypoint ({fn}). Delegates to bess.deploy (CPU, offline, no hidden files)."""
-import sys
-from pathlib import Path
-_here = str(Path(__file__).resolve().parent)
-if _here not in sys.path:
-    sys.path.insert(0, _here)
-from bess.deploy import schedule as _schedule
-
-
-def {fn}(month, day, weekday, initial_energy, days_remaining, net_load_forecast,
-             past_net_load_forecasts, past_realized_net_load, past_realized_da_prices):
-    return _schedule("{battery}", month, day, weekday, initial_energy, days_remaining, net_load_forecast,
-                     past_net_load_forecasts, past_realized_net_load, past_realized_da_prices)
-'''
+MODULES = sorted(p.relative_to(ROOT / "bess") for p in (ROOT / "bess").rglob("*.py"))
 
 
 def main():
@@ -34,28 +21,52 @@ def main():
     ap.add_argument("--members", nargs="*", default=[], help="members shared by both batteries")
     ap.add_argument("--members-lossless", nargs="*", default=[])
     ap.add_argument("--members-lossy", nargs="*", default=[])
-    ap.add_argument("--bias-shrink", type=float, default=0.0, help="online_bias_shrink (070 O2); 0 = off")
-    ap.add_argument("--mean7-blend", type=float, default=0.0, help="mean7_blend weight (070 O3); 0 = off")
+    ap.add_argument(
+        "--bias-shrink", type=float, default=0.0, help="online_bias_shrink (070 O2); 0 = off"
+    )
+    ap.add_argument(
+        "--mean7-blend", type=float, default=0.0, help="mean7_blend weight (070 O3); 0 = off"
+    )
     ap.add_argument("--kind", default="forecast")
     ap.add_argument("--out", default="submission")
     ap.add_argument("--time-limit", type=float, default=10.0)
     ap.add_argument("--horizon-used", type=int, default=1)
     ap.add_argument("--terminal-value", type=float, default=0.0)
     ap.add_argument("--zip", default="submission_ready.zip")
-    ap.add_argument("--combo-json", default=None, help="combo specs + logical member paths per battery")
-    ap.add_argument("--online-manifest", type=Path, help="copy both online strategies from this manifest")
+    ap.add_argument(
+        "--combo-json", default=None, help="combo specs + logical member paths per battery"
+    )
+    ap.add_argument(
+        "--online-manifest", type=Path, help="copy both online strategies from this manifest"
+    )
     a = ap.parse_args()
-    out = ROOT / a.out
+    out = (ROOT / a.out).resolve()
+    zpath = (ROOT / a.zip).resolve()
+    if zpath.suffix.lower() != ".zip" or zpath.is_relative_to(out):
+        ap.error("choose a .zip path outside the package directory")
+    combo = json.loads(Path(a.combo_json).read_text()) if a.combo_json else {}
+    for b in ("lossless", "lossy"):
+        if b not in combo and not (a.members or getattr(a, f"members_{b}")):
+            ap.error(f"{b}: give --members / --members-{b}, or a combo entry in --combo-json")
     if out.exists():
+        if out == ROOT or ROOT.is_relative_to(out) or not out.is_dir():
+            ap.error("choose a separate package directory")
+        if any(out.iterdir()) and not all(
+            (out / path).is_file()
+            for path in (
+                "saved_models/manifest.json",
+                "schedule_lossy.py",
+                "schedule_lossless.py",
+                "bess/deploy.py",
+            )
+        ):
+            ap.error(f"refusing to replace a non-package directory: {out}")
         shutil.rmtree(out)
     (out / "bess").mkdir(parents=True)
     (out / "saved_models").mkdir()
     for m in MODULES:
+        (out / "bess" / m).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / "bess" / m, out / "bess" / m)
-    combo = json.load(open(a.combo_json)) if a.combo_json else {}
-    for b in ("lossless", "lossy"):
-        if b not in combo and not (a.members or getattr(a, f"members_{b}")):
-            ap.error(f"{b}: give --members / --members-{b}, or a combo entry in --combo-json")
     copied = {}
 
     def copy(m):
@@ -96,8 +107,8 @@ def main():
                 ap.error(f"{battery}: blend differs from the online manifest")
             man[f"online_{battery}"] = settings[f"online_{battery}"]
     (out / "saved_models" / "manifest.json").write_text(json.dumps(man, indent=1))
-    for fn, bat in (("schedule_lossless", "lossless"), ("schedule_lossy", "lossy")):
-        (out / f"{fn}.py").write_text(ENTRY.format(fn=fn, battery=bat))
+    for fn in ("schedule_lossless.py", "schedule_lossy.py"):
+        shutil.copy(ROOT / fn, out / fn)
     shutil.copy(ROOT / "requirements.txt", out / "requirements.txt")
     readme = ROOT / "docs/package.md"
     if not readme.is_file():
@@ -108,9 +119,7 @@ def main():
         "Place the course training_data.csv and initial_history.csv here to retrain or replay. "
         "Inference does not need these files.\n"
     )
-    zpath = ROOT / a.zip
-    if zpath.exists():
-        zpath.unlink()
+    zpath.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in out.rglob("*"):
             if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":

@@ -20,4 +20,4 @@ These are the two hourly files distributed for the Cornell ECE 4800/5280 battery
 
 The scheduler receives the target day's load forecast and calendar information. Only the previous seven days supply realized load and prices. Each history matrix has 24 rows and seven columns, with yesterday in the first column. The target day's price is used for scoring and is revealed on the next call.
 
-From the repository root, run `python scripts/reproduce.py check` to verify the original file hashes. Editing line endings or re-saving a CSV changes its hash. The market loader and block definitions are in `bess/data.py`.
+From the repository root, run `python scripts/reproduce.py check` to verify the original file hashes. Editing line endings or re-saving a CSV changes its hash. The market loader and block definitions are in `bess/market/data.py`.

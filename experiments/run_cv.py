@@ -15,7 +15,8 @@ if _us not in sys.path:
     sys.path.append(_us)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import torch
-from bess.cv import Runner, RESULTS, cfg_hash
+from bess.evaluation.runner import Runner, cfg_hash
+from bess.paths import RESULTS
 
 
 def main():

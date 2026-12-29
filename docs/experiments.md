@@ -19,12 +19,14 @@ Each cell below gives **lossless / lossy** revenue as a percentage of a perfect-
 
 The comparison changes with the split. In forward validation the lossy SPO+ model trailed MSE by 0.4 percentage points. The blend led both individual models on both tracks. The [hourly example](walkthrough.md) uses a separate two-model run so readers can inspect individual trades.
 
+[Run the four-way comparison](reproduction.md#compare-forecasts) on any of the three splits. The pure SPO+ row uses `tl_spo_a0`. The similarly named `tl_spo_a0.5` is a mixed-loss member of the lossy blend.
+
 ## Which days did the models see?
 
-[The loader](../bess/data.py) divides 2024 into 13 consecutive blocks of 28 days, with 30 days in the last block. Each evaluation block starts at 5 MWh and carries energy between consecutive days. The initial history supplies the seven days preceding January 1.
+[The loader](../bess/market/data.py) divides 2024 into 13 consecutive blocks of 28 days, with 30 days in the last block. Each evaluation block starts at 5 MWh and carries energy between consecutive days. The initial history supplies the seven days preceding January 1.
 
 - **Development.** Leave one of ten development blocks out at a time. Training may include dates later than the scored block. The nested blend scores were 96.41% / 96.43%.
-- **Forward validation.** Start with the first three development blocks and train only on earlier development blocks for each of the remaining seven. This [chronological check](../experiments/100_forward.py) reuses 198 days from 2024. It cannot establish performance in another year.
+- **Forward validation.** Start with the first three development blocks and train only on earlier development blocks for each of the remaining seven. This [chronological check](../experiments/reproduction/benchmark.py) reuses 198 days from 2024. It cannot establish performance in another year.
 - **Hold-out.** The three excluded blocks are March 25–April 21, July 15–August 11 and November 4–December 1. The models fit the other 282 days. The team inspected the hold-out twice and used the second comparison to decide which blend to deploy. Treat the resulting intervals as descriptive because of this selection.
 - **Final training.** The selected models were refit on all 366 days. A replay of that year checks the software and physical constraints. It gives no independent estimate of generalization.
 
@@ -41,7 +43,7 @@ The comparison changes with the split. In forward validation the lossy SPO+ mode
 
 The seven-day baseline was already strong. The gain over it was **0.47% for lossless and 0.70% for lossy**. The lossless interval includes zero. Each gain is computed before rounding the totals, which can leave a one-dollar discrepancy.
 
-[Selection code](../bess/selection.py) resamples paired daily differences in seven-day moving blocks, with 2,000 replicates. It starts with the development winner and checks whether another candidate's entire interval against that winner is above zero. Simply picking the highest observed hold-out total would have selected a different lossless blend. The [shortlist](../records/91_holdout2/entrants.json), [scores and intervals](../records/91_holdout2/holdout2.json) and [final build record](../records/final_build2.json) preserve that distinction.
+[Selection code](../bess/evaluation/selection.py) resamples paired daily differences in seven-day moving blocks, with 2,000 replicates. It starts with the development winner and checks whether another candidate's entire interval against that winner is above zero. Simply picking the highest observed hold-out total would have selected a different lossless blend. The [shortlist](../records/91_holdout2/entrants.json), [scores and intervals](../records/91_holdout2/holdout2.json) and [final build record](../records/final_build2.json) preserve that distinction.
 
 ## What changed on the course leaderboard?
 
@@ -65,11 +67,11 @@ The lossless submission introduced clipping and fine-tuning together. These scor
 
 Updating the lossless networks reduced revenue by about 194 USD relative to bias correction alone in a replay of the 366 training days. In longer simulations using older training data and prices scaled to 70%, the minibatch variant gained an average 17.4 USD per 28-day block over bias correction alone. Seven of nine distinct blocks improved. Some dates recur across simulations.
 
-One interpretation is that adapting to recent data becomes more useful as the training period recedes. The stress tests reused one year of data, so this explanation remains a hypothesis. See [online experiments](../scripts/reproduce_online.py) and [the update rules](method.md#daily-updates).
+One interpretation is that adapting to recent data becomes more useful as the training period recedes. The stress tests reused one year of data, so this explanation remains a hypothesis. See [online experiments](../experiments/reproduction/online.py) and [the update rules](method.md#daily-updates).
 
 ## Sources
 
-The development and forward comparisons, forecast errors, stress tests and course scores come from Ting-Kuan Yan and Yi Liu, *Battery Day-Ahead Market Scheduling: Decision-Focused Transformer Blend and Exact Optimization*, Cornell ECE 4800/5280 final project report, Tables 1–3 and Sections 5.5–5.6. The checkout includes local selection records and [model recipes](../configs/). Hidden prices, original checkpoints and the full search archive are outside the repository. The [reproduction guide](reproduction.md) describes what can be rebuilt locally, and [the experiment catalog](../experiments/README.md) lists the numbered restore path.
+The development and forward comparisons, forecast errors, stress tests and course scores come from Ting-Kuan Yan and Yi Liu, *Battery Day-Ahead Market Scheduling: Decision-Focused Transformer Blend and Exact Optimization*, Cornell ECE 4800/5280 final project report, Tables 1–6 and Section 5. The checkout includes local selection records and [model recipes](../configs/). Hidden prices, original checkpoints and the full search archive are outside the repository. The [reproduction guide](reproduction.md) describes what can be rebuilt locally, and [the experiment catalog](../experiments/README.md) lists the numbered restore path.
 
 ## Development and AI assistance
 

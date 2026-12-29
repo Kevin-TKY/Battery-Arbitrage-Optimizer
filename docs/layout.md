@@ -14,7 +14,8 @@ Battery-Arbitrage-Optimizer/
 ├── configs/                  Frozen member recipes used by the final blend
 ├── records/                  Frozen selection and build records
 ├── scripts/                  Reproduce, package, replay and verify
-├── experiments/              Numbered research scripts, grouped by original ID
+├── experiments/              Reproduction workflows and historical studies by topic
+├── tests/                    Battery, learning, evaluation and trace checks
 ├── results/                  Generated training runs, scores and packages
 ├── docs/                     Method, evidence, walkthrough and figures
 └── requirements*.txt         Inference, reproduction and experiment environments
@@ -52,27 +53,20 @@ Do not commit those folders. The frozen copies that the checkout needs are in `c
 
 ## Code
 
-| Path | Contents |
+| Package | Responsibility |
 |---|---|
-| `bess/` | Data loader, features, models, SPO+ training, solvers, online updates, deployment |
-| `scripts/` | Supported commands: `reproduce.py`, `replay.py`, `build_submission.py`, package checks |
-| `experiments/` | Historical search, hold-out, robustness and online studies. See [experiments/README.md](../experiments/README.md). |
+| [market](../bess/market/) | CSV validation, the nine observations, time splits and feature engineering |
+| [forecasting](../bess/forecasting/) | Transformer architectures, inference, forecast blending and online adaptation |
+| [optimization](../bess/optimization/) | Physical constraints, LP, MILP, energy grids and perfect-foresight oracles |
+| [training](../bess/training/) | Fitting loops, batched dynamic programming and decision-focused losses |
+| [evaluation](../bess/evaluation/) | Forecast scoring, chronological rollouts, fold runners and paired selection |
+| [baselines](../bess/baselines/) | Classical models, imitation learning, diffusion and PPO controls |
+| [deploy.py](../bess/deploy.py) | Manifest loading, input validation, state management and dispatch |
 
-Research scripts that need an archived selection file look first in `results/` and then in `records/`. That lets a fresh clone reuse the frozen records, while a full rerun can overwrite the live copies under `results/`.
+The [driver](../scripts/reproduce.py) delegates to [reproduction workflows](../experiments/reproduction/). For example, the benchmark loads verified recipes, fits models on specified day indices and passes forecasts to the same scoring routine for both batteries. The scheduler ZIP includes the nested `bess` package and the two root entry points. It runs without `experiments/`, `scripts/` or any market CSV.
 
-## Restore map
+## Finding earlier experiments
 
-Historical commands used `python scripts/<name>.py`. The same files now live at `python experiments/<name>.py`. Experiment IDs, config hashes and `results/<id>/` outputs are unchanged.
+The [catalog](../experiments/README.md) maps historical IDs to research areas. The phase 10 generator now runs as `python experiments/search/10_s1_configs.py`. The fold runner and aggregator remain at `experiments/run_cv.py` and `experiments/aggregate.py`.
 
-| Original location | Current location |
-|---|---|
-| `scripts/10_s1_configs.py` and the other numbered research files | `experiments/` |
-| `scripts/run_cv.py`, `scripts/aggregate.py` | `experiments/run_cv.py`, `experiments/aggregate.py` |
-| `scripts/89_cleanenv_check.py` | `scripts/check_package.py` |
-| `scripts/96_independent_check.py` | `scripts/check_independent.py` |
-| `results/90_full/configs/` | `configs/` |
-| `results/final_combo2.json`, `results/91_holdout2/`, `results/90h_combo/table.json` | `records/` |
-| `submission_README.md` | `docs/package.md` |
-| `data/README.txt` | `data/README.md` |
-
-The original preregistration notes, intermediate checkpoints and the full search archive were never part of this checkout. Recreate the intermediate `results/<id>/` trees by running the scripts in [experiments/README.md](../experiments/README.md).
+The original phase 89 and 96 checks are now `scripts/check_package.py` and `scripts/check_independent.py`. Research scripts that call [record_path](../experiments/archive.py) prefer regenerated `results/` files and fall back to archived `records/`. The supported reproduction driver reads the frozen recipes and selection inputs directly. Intermediate predictions, candidate packages and the original GPU queue are outside this checkout.

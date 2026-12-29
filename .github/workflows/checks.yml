@@ -1,0 +1,39 @@
+name: Check schedulers
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-reproduce.txt
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-reproduce.txt
+      - name: Check market inputs and frozen model recipes
+        run: python scripts/reproduce.py check
+      - name: Test physics, learning, evaluation and published examples
+        run: python -m unittest discover -s tests -v
+      - name: Train, package and replay both schedulers
+        run: |
+          python scripts/reproduce.py all --device cpu --smoke
+          python scripts/check_package.py --zip results/smoke/cpu/submission.zip

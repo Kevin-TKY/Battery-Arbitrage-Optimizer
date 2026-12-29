@@ -2,22 +2,33 @@
 
 Child process (python -I, run from the extracted zip, training-only packages blocked, pinned to 4 CPUs when taskset exists):
   * imports schedule_lossless / schedule_lossy from the extracted zip and checks the nine-argument signatures;
-  * reads the course CSVs with the csv module (no pandas, no bess.data) and checks columns, 24 hours per day, hour order and the
+  * reads the course CSVs with the csv module (no pandas, no bess.market.data) and checks columns, 24 hours per day, hour order and the
     calendar (consecutive dates, 1 = Sunday);
   * builds the nine inputs itself (rows = hours, column 1 = yesterday ... column 7 = seven days ago, today's forecast only);
   * replays every trading day from a full battery (5 MWh) with its own battery equations at the official tolerance 1e-7
     (SoC in [-1e-7, 5+1e-7], |p| <= 2.5+1e-7), carrying SoC between days, as the course evaluator does;
   * runs 3-day replays from start SoC 0, 1.3, 2.5, 4.9, 5.0 at several dates, input-format variants, repeated calls
     (determinism) and stressed price histories; records wall time, per-day time, peak RSS and whether CUDA was touched.
-Parent process (repo environment): checks the CSV loader against bess.data, and the normalisation statistics stored in every
+Parent process (repo environment): checks the CSV loader against bess.market.data, and the normalisation statistics stored in every
 checkpoint against statistics recomputed from the 366 training days.
 usage: python scripts/check_independent.py --zip submission_ready.zip [--save schedules.npz] [--compare other.npz]
 Exit code 0 only if every check passes.
 """
+
 from __future__ import annotations
-import argparse, json, os, shutil, subprocess, sys, tempfile, zipfile
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
 from pathlib import Path
+
 import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 
 CHILD = r'''
@@ -182,22 +193,28 @@ print("REPORT " + json.dumps(report))
 
 
 def parent_checks(pkg, data):
-    """Repo-side cross-checks: bess.data observations == independent construction; checkpoint norms == statistics from the CSVs."""
+    """Repo-side cross-checks: bess.market.data observations == independent construction; checkpoint norms == statistics from the CSVs."""
     sys.path.insert(0, str(ROOT))
     import torch
-    from bess.data import load_market
-    from bess.features import fit_norm
+
+    from bess.market.data import load_market
+    from bess.market.features import fit_norm
+
     m = load_market(data)
     out, fails = {}, []
     # observation construction: column j = j+1 days ago, today's realised values never included
     for i in (0, 1, 100, m.n_days - 1):
-        o = m.obs(i, 5.0, 0); k = i + 7
+        o = m.obs(i, 5.0, 0)
+        k = i + 7
         for j in range(7):
-            if not (np.array_equal(o["past_realized_da_prices"][:, j], m.price[k - 1 - j]) and np.array_equal(o["past_realized_net_load"][:, j], m.load[k - 1 - j])
-                    and np.array_equal(o["past_net_load_forecasts"][:, j], m.fc[k - 1 - j])):
-                fails.append(f"bess.data obs day {i} column {j}")
+            if not (
+                np.array_equal(o["past_realized_da_prices"][:, j], m.price[k - 1 - j])
+                and np.array_equal(o["past_realized_net_load"][:, j], m.load[k - 1 - j])
+                and np.array_equal(o["past_net_load_forecasts"][:, j], m.fc[k - 1 - j])
+            ):
+                fails.append(f"bess.market.data obs day {i} column {j}")
         if not np.array_equal(o["net_load_forecast"].reshape(24), m.fc[k]):
-            fails.append(f"bess.data obs day {i} forecast")
+            fails.append(f"bess.market.data obs day {i} forecast")
     man = json.loads((pkg / "saved_models/manifest.json").read_text())
     paths = sorted({p for ent in man["combo"].values() for v in ent["members"].values() for p in v})
     ref = fit_norm(m, np.arange(m.n_days))
@@ -205,8 +222,14 @@ def parent_checks(pkg, data):
     for p in paths:
         ck = torch.load(pkg / p, map_location="cpu", weights_only=False)
         n = ck["norm"]
-        diff = max(abs(n[k] - ref[k]) for k in ("fc_mean", "fc_std", "price_mean", "price_std") if k in n)
-        norms[p] = {"seed": ck["cfg"].get("seed"), "name": ck["cfg"].get("name"), "max_norm_diff": diff}
+        diff = max(
+            abs(n[k] - ref[k]) for k in ("fc_mean", "fc_std", "price_mean", "price_std") if k in n
+        )
+        norms[p] = {
+            "seed": ck["cfg"].get("seed"),
+            "name": ck["cfg"].get("name"),
+            "max_norm_diff": diff,
+        }
         if diff > 1e-6:
             fails.append(f"{p}: norm differs from the 366-day statistics by {diff}")
     out["norm_check"] = norms
@@ -216,30 +239,49 @@ def parent_checks(pkg, data):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", default="submission_ready.zip"); ap.add_argument("--data", default=str(ROOT / "data"))
-    ap.add_argument("--save", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--skip-parent", action="store_true")
+    ap.add_argument("--zip", default="submission_ready.zip")
+    ap.add_argument("--data", default=str(ROOT / "data"))
+    ap.add_argument("--save", default=None)
+    ap.add_argument("--compare", default=None)
+    ap.add_argument("--skip-parent", action="store_true")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="bess_indep_"))
     with zipfile.ZipFile(Path(a.zip).resolve()) as z:
         z.extractall(tmp)
     save = a.save or str(tmp / "schedules.npz")
     cmd = [sys.executable, "-I", "-c", CHILD, str(tmp), str(Path(a.data).resolve()), save]
-    cpus = sorted(os.sched_getaffinity(0))[:4] if hasattr(os, "sched_getaffinity") and shutil.which("taskset") else []
+    cpus = (
+        sorted(os.sched_getaffinity(0))[:4]
+        if hasattr(os, "sched_getaffinity") and shutil.which("taskset")
+        else []
+    )
     if cpus:
         cmd = ["taskset", "-c", ",".join(map(str, cpus))] + cmd
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp)
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp, check=False)
     line = next((l for l in r.stdout.splitlines() if l.startswith("REPORT ")), None)
     if r.returncode != 0 or line is None:
-        print(r.stdout[-3000:]); print(r.stderr[-5000:], file=sys.stderr); sys.exit(1)
+        print(r.stdout[-3000:])
+        print(r.stderr[-5000:], file=sys.stderr)
+        sys.exit(1)
     rep = json.loads(line[7:])
     rep["pinned_cpus"] = cpus or "not pinned (no taskset)"
     if not a.skip_parent:
         rep["parent"] = parent_checks(tmp, Path(a.data).resolve())
     if a.compare:
         A, B = np.load(save), np.load(a.compare)
-        rep["compare"] = {k: {"identical": bool(np.array_equal(A[k], B[k])), "max_abs_diff": float(np.abs(A[k] - B[k]).max())} for k in A.files}
+        rep["compare"] = {
+            k: {
+                "identical": bool(np.array_equal(A[k], B[k])),
+                "max_abs_diff": float(np.abs(A[k] - B[k]).max()),
+            }
+            for k in A.files
+        }
     print(json.dumps(rep, indent=1))
-    bad = rep["n_fails"] + len(rep.get("parent", {}).get("fails", [])) + sum(not v["identical"] for v in rep.get("compare", {}).values())
+    bad = (
+        rep["n_fails"]
+        + len(rep.get("parent", {}).get("fails", []))
+        + sum(not v["identical"] for v in rep.get("compare", {}).values())
+    )
     print("INDEPENDENT CHECK", "PASS" if bad == 0 else f"FAIL ({bad})")
     sys.exit(0 if bad == 0 else 1)
 
