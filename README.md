@@ -235,6 +235,14 @@ The following replays used the **same original checkpoints** (not tracked) on th
 | macOS arm64, reference dependencies (PyTorch 2.4.1) | 120,400.14 | 108,525.27 |
 | macOS arm64, PyTorch 2.14.0 / NumPy 2.4.6 / SciPy 1.17.1 | 120,422.32 | 108,525.27 |
 
+**From-scratch check (no original weights).** In a clean copy on macOS arm64 with Python 3.11.16, PyTorch 2.14.0, NumPy 2.4.6, SciPy 1.17.1 and pandas 3.0.5, CPU training completed all 12 fits (four models × three seeds × 100 epochs). The rebuilt ZIP passed the isolated import test. A 366-day replay of the rebuilt package earned **$120,396.61 lossless** and **$108,529.23 lossy**, with 358 fine-tuning days, no failed updates and no time skips. These are in-sample checks, not targets for the hold-out or the one-epoch smoke test. To run just this workflow after installation:
+
+```bash
+python scripts/reproduce.py train --device cpu
+python scripts/89_cleanenv_check.py --zip results/reproduction/cpu/submission.zip
+python scripts/reproduce.py replay --device cpu
+```
+
 ## 10. Method summary
 
 The original selection used a second look at the hold-out. The deployed method is predict-then-optimize with a small forecast combination.
