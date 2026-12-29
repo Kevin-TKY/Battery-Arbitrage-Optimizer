@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" role="img" aria-labelledby="title desc">
+<title id="title">Both batteries moved into first place</title>
+<desc id="desc">Revenue relative to the final runner-up on the course leaderboard. The frozen models trailed by 304.63 USD and 171.29 USD. After online adaptation they led by 229.06 USD and 28.14 USD.</desc>
+<rect width="1120" height="460" rx="18" fill="#F8FAFB"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="40" y="49" font-size="31" font-weight="700" text-anchor="start" fill="#152E41">How the two entries reached first place</text>
+<text x="41" y="81" font-size="19" font-weight="400" text-anchor="start" fill="#455D70">Hidden-test revenue relative to the final runner-up in each track (USD)</text>
+<text x="391" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">−300</text>
+<path d="M391.00,139.00 L391.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="501" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">−200</text>
+<path d="M501.00,139.00 L501.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="611" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">−100</text>
+<path d="M611.00,139.00 L611.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="721" y="125" font-size="17" font-weight="700" text-anchor="middle" fill="#152E41">Tie</text>
+<path d="M721.00,139.00 L721.00,402.00" fill="none" stroke="#748998" stroke-width="2"/>
+<text x="831" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">+100</text>
+<path d="M831.00,139.00 L831.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="941" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">+200</text>
+<path d="M941.00,139.00 L941.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="1051" y="125" font-size="17" font-weight="400" text-anchor="middle" fill="#455D70">+300</text>
+<path d="M1051.00,139.00 L1051.00,402.00" fill="none" stroke="#DFE7EA" stroke-width="1"/>
+<text x="39" y="212" font-size="21" font-weight="700" text-anchor="start" fill="#152E41">Lossless</text>
+<text x="162" y="175" font-size="17" font-weight="400" text-anchor="start" fill="#455D70">Frozen blend</text>
+<rect x="385.91" y="162.00" width="335.09" height="14.00" fill="#748998" rx="3"/>
+<text x="375.907" y="175" font-size="17" font-weight="700" text-anchor="end" fill="#455D70">−304.63</text>
+<text x="162" y="212" font-size="17" font-weight="400" text-anchor="start" fill="#455D70">Bias correction</text>
+<rect x="533.81" y="199.00" width="187.19" height="14.00" fill="#275BC6" rx="3"/>
+<text x="523.813" y="212" font-size="17" font-weight="700" text-anchor="end" fill="#275BC6">−170.17</text>
+<text x="162" y="249" font-size="17" font-weight="700" text-anchor="start" fill="#007464">Final entry</text>
+<rect x="721.00" y="236.00" width="251.97" height="14.00" fill="#007464" rx="3"/>
+<text x="982.966" y="249" font-size="17" font-weight="700" text-anchor="start" fill="#007464">+229.06</text>
+<text x="39" y="357" font-size="21" font-weight="700" text-anchor="start" fill="#152E41">Lossy</text>
+<text x="162" y="320" font-size="17" font-weight="400" text-anchor="start" fill="#455D70">Frozen blend</text>
+<rect x="532.58" y="307.00" width="188.42" height="14.00" fill="#748998" rx="3"/>
+<text x="522.581" y="320" font-size="17" font-weight="700" text-anchor="end" fill="#455D70">−171.29</text>
+<text x="162" y="357" font-size="17" font-weight="400" text-anchor="start" fill="#455D70">Bias correction</text>
+<rect x="705.59" y="344.00" width="15.41" height="14.00" fill="#275BC6" rx="3"/>
+<text x="695.589" y="357" font-size="17" font-weight="700" text-anchor="end" fill="#275BC6">−14.01</text>
+<text x="162" y="394" font-size="17" font-weight="700" text-anchor="start" fill="#007464">Final entry</text>
+<rect x="721.00" y="381.00" width="30.95" height="14.00" fill="#007464" rx="3"/>
+<text x="761.954" y="394" font-size="17" font-weight="700" text-anchor="start" fill="#007464">+28.14</text>
+<path d="M38.00,278.00 L1080.00,278.00" fill="none" stroke="#DFE7EA" stroke-width="2"/>
+<text x="40" y="438" font-size="17" font-weight="700" text-anchor="start" fill="#152E41">Final step</text>
+<text x="143" y="438" font-size="17" font-weight="400" text-anchor="start" fill="#455D70">Lossless added clipping and fine-tuning together. Lossy added clipping only.</text>
+</g>
+</svg>
