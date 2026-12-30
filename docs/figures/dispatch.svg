@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 682" width="1180" height="682" role="img" aria-labelledby="title desc">
 <title id="title">One day, two schedules</title>
-<desc id="desc">December 24, 2024. The MSE forecast has an error of 2.83 dollars per megawatt-hour and earns 85.83 dollars. SPO+ has an error of 12.12 and earns 90.99.</desc>
+<desc id="desc">December 24. The MSE forecast has an error of 2.83 dollars per megawatt-hour and earns 85.83 dollars. SPO+ has an error of 12.12 and earns 90.99.</desc>
 <rect width="1180" height="682" rx="18" fill="#F8FAFB"/>
 <g font-family="Inter, Arial, sans-serif">
 <text x="38" y="50" font-size="31" font-weight="700" text-anchor="start" fill="#152E41">One extra trade cost 5.16 USD</text>
-<text x="1141" y="48" font-size="19" font-weight="400" text-anchor="end" fill="#455D70">Dec 24, 2024   /   Lossless battery</text>
+<text x="1141" y="48" font-size="19" font-weight="400" text-anchor="end" fill="#455D70">Dec 24   /   Lossless battery</text>
 <path d="M38.00,76.00 L1142.00,76.00" fill="none" stroke="#DFE7EA" stroke-width="2"/>
 <text x="40" y="113" font-size="19" font-weight="700" text-anchor="start" fill="#152E41">Price (USD/MWh)</text>
 <path d="M468.00,106.00 L507.00,106.00" fill="none" stroke="#152E41" stroke-width="4"/>

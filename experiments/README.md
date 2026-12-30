@@ -11,6 +11,7 @@ Run commands from the repository root with [reproduction dependencies](../requir
 | How close is a seven-day average to perfect foresight? | `python scripts/reproduce.py benchmark --baseline-only` | [Block scoring](reproduction/benchmark.py) |
 | Does SPO+ improve revenue? | `python scripts/reproduce.py benchmark --split forward` | [Comparison](reproduction/benchmark.py) with `dev` and `holdout` alternatives |
 | How does an error change a trade? | `python -m experiments.reproduction.walkthrough` | [December replay](reproduction/walkthrough.py) |
+| How do price levels and hourly spreads affect revenue? | `python -m experiments.price_sensitivity.evaluate --split forward --device cpu` | [Analysis and hold-out results](../docs/experiments/price_sensitivity.md) · [Implementation](price_sensitivity/evaluate.py) |
 | How was the blend chosen? | `python scripts/reproduce.py selection` | [Shortlist](reproduction/recipes.py) and [selection](reproduction/holdout.py) |
 | When do online updates help? | `python scripts/reproduce.py online` | [Adaptation tests](reproduction/online.py) |
 | How do I rebuild both schedulers? | `python scripts/reproduce.py all` | [Training and packaging](reproduction/training.py) |

@@ -19,14 +19,16 @@ The hold-out blocks were inspected during model selection. Hold-out numbers are 
 
 Models: seven-day hourly mean, day-type mean, `tf_03`, `tl_spo_a0`, `tl_spo_a0.5`, `dfl_44`, `e5fourier_dfl`, `e1full_mse`, the frozen lossless blend and the frozen lossy blend. Both blends were scored on both batteries. Full-year checkpoints were not used.
 
-Reproduce:
+Run the following commands from the repository root after [setting up the environment](../reproduction.md).
 
 ```bash
 python -m experiments.price_sensitivity.evaluate --split forward --device cpu
 python -m experiments.price_sensitivity.evaluate --split holdout --device cpu
 ```
 
-`--smoke` trains one epoch on the first fold and is not a result. `--reuse` reloads completed fits and cached forecasts. Compact tables are in [`price_sensitivity/`](price_sensitivity/). Working caches stay under `results/price_sensitivity/`.
+The [published tables](price_sensitivity/) summarize the full runs. Local outputs go to `results/price_sensitivity/` for full runs and `results/smoke/` for a one-epoch check of the first fold with `--smoke`. Use `--reuse` to reload completed fits and cached forecasts.
+
+Both modes regenerate the selected split’s SVG files in `docs/figures/price_sensitivity/`. Run the check in a separate working copy to keep the published figures intact.
 
 Ranking accuracy excludes hour pairs whose realized prices differ by at most `1e-9`. A predicted tie on a non-tied pair counts as a miss. Top-2 and bottom-2 ties break toward the earlier hour.
 

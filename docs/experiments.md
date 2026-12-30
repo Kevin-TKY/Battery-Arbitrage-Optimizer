@@ -77,4 +77,4 @@ The development and forward comparisons, forecast errors, stress tests and cours
 
 Ting-Kuan Yan and Yi Liu developed this project as **The Grateful Grid**. Yan ran most of the early experiments, checked the results and helped settle the architecture and priorities for improvement. Liu extended the experiments and refined the system. Both authors contributed to implementation, reviewed the methods and results and wrote the course report.
 
-The team used Claude (Anthropic) for research code, experiment execution and logging, statistical analysis, model selection and packaging. OpenAI Codex helped combine the submission configurations, build the reproduction workflow, check the documented examples and prepare the repository documentation and figures.
+The team used GPT to explore new approaches to model training and Claude (Anthropic) for research code, experiment execution and logging, statistical analysis, model selection and packaging. OpenAI Codex helped combine the submission configurations, build the reproduction workflow, check the documented examples and prepare the repository documentation and figures.
