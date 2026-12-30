@@ -18,6 +18,8 @@ We use **Predict-then-Optimize (PTO)**. A model forecasts hourly prices for the 
 2. **Optimize the schedule.** We maximize expected trading revenue with a linear program (LP) for the lossless battery. For the lossy battery, charging and discharging are each 95% efficient. We use a mixed-integer linear program (MILP) to rule out simultaneous charging and discharging.
 3. **Settle trades.** Once the schedule is fixed, the market publishes the prices that determine realized revenue. The battery carries its remaining energy into the next day, and the new prices become available for the next scheduling decision.
 
+![December 24 replay with a lossless battery. A Transformer forecasts 24 hourly prices. A linear program buys in hours 4–5 and 14–15 and sells in hours 6–7 and 18–19, earning 90.99 USD at realized prices.](docs/figures/pto-overview.png)
+
 **PTO determines how we produce a schedule, while the training objective determines how the model learns to forecast.** The conventional approach minimizes MSE on prices. We also tried decision-focused learning (DFL) with SPO+, which teaches the model to account for errors that change trading decisions. Feeding both forecasts to the same optimizer lets us compare the objectives in terms of realized revenue.
 
 ## Key experiments
