@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="title desc">
+<title id="title">Revenue sensitivity to uniform price shifts</title>
+<desc id="desc">Both batteries are scored after adding the same constant to every hourly forecast.</desc>
+<rect width="1120" height="620" rx="18" fill="#F8FAFB"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="40" y="48" font-size="28" font-weight="700" fill="#152E41">Revenue sensitivity to uniform price shifts</text>
+<text x="40" y="78" font-size="16" fill="#455D70">holdout split · Lossless blend · revenue change from the unshifted forecast (USD)</text>
+<path d="M90,120 L90,500 L1040,500" fill="none" stroke="#DFE7EA" stroke-width="2"/>
+<rect x="820" y="96" width="14" height="14" fill="#275BC6"/>
+<text x="840" y="108" font-size="14" fill="#152E41">Lossless</text>
+<rect x="920" y="96" width="14" height="14" fill="#963C92"/>
+<text x="940" y="108" font-size="14" fill="#152E41">Lossy</text>
+<polyline points="90.0,160.8 248.3,160.8 406.7,160.8 485.8,160.8 565.0,160.8 644.2,160.8 723.3,160.8 881.7,160.8 1040.0,160.8" fill="none" stroke="#275BC6" stroke-width="3"/>
+<circle cx="90.0" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="248.3" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="406.7" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="485.8" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="565.0" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="644.2" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="723.3" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="881.7" cy="160.8" r="4" fill="#275BC6"/>
+<circle cx="1040.0" cy="160.8" r="4" fill="#275BC6"/>
+<polyline points="90.0,468.3 248.3,222.4 406.7,180.7 485.8,203.6 565.0,160.8 644.2,151.7 723.3,200.5 881.7,250.2 1040.0,357.9" fill="none" stroke="#963C92" stroke-width="3"/>
+<circle cx="90.0" cy="468.3" r="4" fill="#963C92"/>
+<circle cx="248.3" cy="222.4" r="4" fill="#963C92"/>
+<circle cx="406.7" cy="180.7" r="4" fill="#963C92"/>
+<circle cx="485.8" cy="203.6" r="4" fill="#963C92"/>
+<circle cx="565.0" cy="160.8" r="4" fill="#963C92"/>
+<circle cx="644.2" cy="151.7" r="4" fill="#963C92"/>
+<circle cx="723.3" cy="200.5" r="4" fill="#963C92"/>
+<circle cx="881.7" cy="250.2" r="4" fill="#963C92"/>
+<circle cx="1040.0" cy="357.9" r="4" fill="#963C92"/>
+<path d="M90,160.8 L1040,160.8" fill="none" stroke="#DFE7EA" stroke-width="1.5"/>
+<text x="90.0" y="528" font-size="13" text-anchor="middle" fill="#455D70">-30</text>
+<text x="248.3" y="528" font-size="13" text-anchor="middle" fill="#455D70">-20</text>
+<text x="406.7" y="528" font-size="13" text-anchor="middle" fill="#455D70">-10</text>
+<text x="485.8" y="528" font-size="13" text-anchor="middle" fill="#455D70">-5</text>
+<text x="565.0" y="528" font-size="13" text-anchor="middle" fill="#455D70">0</text>
+<text x="644.2" y="528" font-size="13" text-anchor="middle" fill="#455D70">5</text>
+<text x="723.3" y="528" font-size="13" text-anchor="middle" fill="#455D70">10</text>
+<text x="881.7" y="528" font-size="13" text-anchor="middle" fill="#455D70">20</text>
+<text x="1040.0" y="528" font-size="13" text-anchor="middle" fill="#455D70">30</text>
+<text x="565.0" y="568" font-size="15" text-anchor="middle" fill="#455D70">Uniform price shift (USD/MWh)</text></g>
+</svg>

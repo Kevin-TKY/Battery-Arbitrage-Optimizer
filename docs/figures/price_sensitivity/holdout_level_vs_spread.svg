@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="title desc">
+<title id="title">Price level accuracy versus relative price accuracy</title>
+<desc id="desc">Each point is one forecast. Lower values are more accurate.</desc>
+<rect width="1120" height="640" rx="18" fill="#F8FAFB"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="40" y="48" font-size="28" font-weight="700" fill="#152E41">Price level accuracy versus relative price accuracy</text>
+<text x="40" y="78" font-size="16" fill="#455D70">holdout split · Daily Mean MAE against Pairwise Spread MAE · USD/MWh</text>
+<path d="M90,120 L90,540 L1040,540" fill="none" stroke="#DFE7EA" stroke-width="2"/>
+<circle cx="589.7" cy="178.6" r="6" fill="#275BC6"/>
+<text x="597.7" y="170.6" font-size="12" fill="#152E41">7-day mean</text>
+<circle cx="625.5" cy="160.6" r="6" fill="#275BC6"/>
+<text x="633.5" y="152.6" font-size="12" fill="#152E41">Day-type mean</text>
+<circle cx="215.7" cy="417.7" r="6" fill="#275BC6"/>
+<text x="223.7" y="409.7" font-size="12" fill="#152E41">MSE tf_03</text>
+<circle cx="914.3" cy="337.6" r="6" fill="#963C92"/>
+<text x="922.3" y="329.6" font-size="12" fill="#152E41">SPO+ tl_spo_a0</text>
+<circle cx="268.4" cy="394.7" r="6" fill="#963C92"/>
+<text x="276.4" y="386.7" font-size="12" fill="#152E41">Mix tl_spo_a0.5</text>
+<circle cx="247.1" cy="437.5" r="6" fill="#275BC6"/>
+<text x="255.1" y="429.5" font-size="12" fill="#152E41">dfl_44</text>
+<circle cx="880.9" cy="292.3" r="6" fill="#275BC6"/>
+<text x="888.9" y="284.3" font-size="12" fill="#152E41">e5fourier_dfl</text>
+<circle cx="222.4" cy="499.4" r="6" fill="#275BC6"/>
+<text x="230.4" y="491.4" font-size="12" fill="#152E41">e1full_mse</text>
+<circle cx="505.9" cy="392.4" r="6" fill="#275BC6"/>
+<text x="513.9" y="384.4" font-size="12" fill="#152E41">Lossless blend</text>
+<circle cx="257.3" cy="453.8" r="6" fill="#963C92"/>
+<text x="265.3" y="445.8" font-size="12" fill="#152E41">Lossy blend</text>
+<text x="565.0" y="590" font-size="15" text-anchor="middle" fill="#455D70">Daily Mean MAE (USD/MWh)</text>
+<text x="28" y="330.0" font-size="15" text-anchor="middle" fill="#455D70" transform="rotate(-90 28 330.0)">Pairwise Spread MAE (USD/MWh)</text></g>
+</svg>

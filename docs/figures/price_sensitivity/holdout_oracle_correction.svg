@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="1280" height="680" role="img" aria-labelledby="title desc">
+<title id="title">Revenue impact of oracle price-level correction</title>
+<desc id="desc">Grouped bars show the revenue change after matching each day's mean forecast to the realized mean.</desc>
+<rect width="1280" height="680" rx="18" fill="#F8FAFB"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="40" y="48" font-size="28" font-weight="700" fill="#152E41">Revenue impact of oracle price-level correction</text>
+<text x="40" y="78" font-size="16" fill="#455D70">holdout split · Oracle Diagnostic — Not Deployable · change versus the original forecast (USD)</text>
+<path d="M80,331.9 L1220,331.9" fill="none" stroke="#DFE7EA" stroke-width="2"/>
+<rect x="860" y="96" width="14" height="14" fill="#275BC6"/>
+<text x="880" y="108" font-size="14" fill="#152E41">Lossless</text>
+<rect x="960" y="96" width="14" height="14" fill="#963C92"/>
+<text x="980" y="108" font-size="14" fill="#152E41">Lossy</text>
+<rect x="100.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M116.5,331.9 L116.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="139.3" y="331.9" width="31.9" height="43.1" fill="#963C92"/>
+<path d="M155.2,477.0 L155.2,267.7" stroke="#152E41" stroke-width="1.5"/>
+<text x="137.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 137.0 548)">7-day mean</text>
+<rect x="214.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M230.5,331.9 L230.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="253.3" y="306.1" width="31.9" height="25.8" fill="#963C92"/>
+<path d="M269.2,421.1 L269.2,228.7" stroke="#152E41" stroke-width="1.5"/>
+<text x="251.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 251.0 548)">Day-type mean</text>
+<rect x="328.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M344.5,331.9 L344.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="367.3" y="331.9" width="31.9" height="16.7" fill="#963C92"/>
+<path d="M383.2,396.3 L383.2,323.8" stroke="#152E41" stroke-width="1.5"/>
+<text x="365.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 365.0 548)">MSE tf_03</text>
+<rect x="442.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M458.5,331.9 L458.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="481.3" y="233.8" width="31.9" height="98.1" fill="#963C92"/>
+<path d="M497.2,333.8 L497.2,167.7" stroke="#152E41" stroke-width="1.5"/>
+<text x="479.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 479.0 548)">SPO+ tl_spo_a0</text>
+<rect x="556.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M572.5,331.9 L572.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="595.3" y="330.2" width="31.9" height="1.7" fill="#963C92"/>
+<path d="M611.2,374.9 L611.2,308.1" stroke="#152E41" stroke-width="1.5"/>
+<text x="593.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 593.0 548)">Mix tl_spo_a0.5</text>
+<rect x="670.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M686.5,331.9 L686.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="709.3" y="331.9" width="31.9" height="79.5" fill="#963C92"/>
+<path d="M725.2,453.9 L725.2,368.5" stroke="#152E41" stroke-width="1.5"/>
+<text x="707.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 707.0 548)">dfl_44</text>
+<rect x="784.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M800.5,331.9 L800.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="823.3" y="236.2" width="31.9" height="95.7" fill="#963C92"/>
+<path d="M839.2,331.5 L839.2,171.4" stroke="#152E41" stroke-width="1.5"/>
+<text x="821.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 821.0 548)">e5fourier_dfl</text>
+<rect x="898.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M914.5,331.9 L914.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="937.3" y="331.9" width="31.9" height="25.3" fill="#963C92"/>
+<path d="M953.2,429.8 L953.2,306.7" stroke="#152E41" stroke-width="1.5"/>
+<text x="935.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 935.0 548)">e1full_mse</text>
+<rect x="1012.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M1028.5,331.9 L1028.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="1051.3" y="316.2" width="31.9" height="15.7" fill="#963C92"/>
+<path d="M1067.2,377.6 L1067.2,290.1" stroke="#152E41" stroke-width="1.5"/>
+<text x="1049.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 1049.0 548)">Lossless blend</text>
+<rect x="1126.5" y="331.9" width="31.9" height="1.0" fill="#275BC6"/>
+<path d="M1142.5,331.9 L1142.5,331.9" stroke="#152E41" stroke-width="1.5"/>
+<rect x="1165.3" y="331.9" width="31.9" height="61.2" fill="#963C92"/>
+<path d="M1181.2,482.3 L1181.2,345.4" stroke="#152E41" stroke-width="1.5"/>
+<text x="1163.0" y="548" font-size="11" text-anchor="end" fill="#455D70" transform="rotate(-35 1163.0 548)">Lossy blend</text></g>
+</svg>
