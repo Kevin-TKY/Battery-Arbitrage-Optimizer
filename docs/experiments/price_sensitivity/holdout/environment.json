@@ -1,0 +1,20 @@
+{
+  "python": "3.12.14",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "torch": "2.4.1",
+  "pandas": "2.2.3",
+  "device": "cpu",
+  "smoke": false,
+  "split": "holdout",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "online": false,
+  "csv_sha256": {
+    "initial_history.csv": "015dbe706730c296060b3c27c56d2334785b0c97934f27f4d4fe1c388dd02c4f",
+    "training_data.csv": "de8067291c28737db2b3867155d0e8c973d5202423ac64e1d8e4299260fb1092"
+  }
+}

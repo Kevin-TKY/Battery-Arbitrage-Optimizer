@@ -1,0 +1,28 @@
+{
+  "models": [
+    "mean7",
+    "daytype",
+    "tf_03",
+    "tl_spo_a0",
+    "tl_spo_a0.5",
+    "dfl_44",
+    "e5fourier_dfl",
+    "e1full_mse",
+    "blend_lossless",
+    "blend_lossy"
+  ],
+  "neural_models": [
+    "tf_03",
+    "tl_spo_a0",
+    "tl_spo_a0.5",
+    "dfl_44",
+    "e5fourier_dfl",
+    "e1full_mse"
+  ],
+  "shifts": [-30, -20, -10, -5, 0, 5, 10, 20, 30],
+  "bootstrap": {"block": 7, "reps": 2000, "seed": 0},
+  "fixed_soc": 2.5,
+  "tie_action_tol": 0.0001,
+  "tie_objective_tol": 1e-6,
+  "rank_tie_tol": 1e-9
+}

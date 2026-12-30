@@ -1,0 +1,827 @@
+{
+  "split": "forward",
+  "label": "local chronological evaluation; online adaptation disabled",
+  "oracle_diagnostic": "Oracle Diagnostic \u2014 Not Deployable",
+  "holdout_note": null,
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "torch": "2.4.1",
+    "pandas": "2.2.3",
+    "device": "cpu",
+    "smoke": false,
+    "split": "forward",
+    "seeds": [
+      0,
+      1
+    ],
+    "online": false,
+    "csv_sha256": {
+      "initial_history.csv": "015dbe706730c296060b3c27c56d2334785b0c97934f27f4d4fe1c388dd02c4f",
+      "training_data.csv": "de8067291c28737db2b3867155d0e8c973d5202423ac64e1d8e4299260fb1092"
+    }
+  },
+  "days": 198,
+  "oracles": {
+    "free": {
+      "lossless": 61916.6613375,
+      "lossy": 55769.852028193396
+    },
+    "fixed": {
+      "lossless": 59199.964560790766,
+      "lossy": 52041.94713889944
+    }
+  },
+  "mse_vs_spo": {
+    "lossless": {
+      "spo_minus_mse": -231.25223206311975,
+      "ci": [
+        -1198.9311788548584,
+        393.7724749749732
+      ]
+    },
+    "lossy": {
+      "spo_minus_mse": -861.53368086724,
+      "ci": [
+        -1897.8713322642416,
+        -93.6753436111336
+      ]
+    }
+  },
+  "correlations_spearman": {
+    "mae": {
+      "lossless": -0.2606060606060606,
+      "lossy": -0.6969696969696969
+    },
+    "daily_mean_mae": {
+      "lossless": -0.006060606060606061,
+      "lossy": -0.5515151515151515
+    },
+    "demeaned_mae": {
+      "lossless": -0.3696969696969697,
+      "lossy": -0.7212121212121211
+    },
+    "pairwise_spread_mae": {
+      "lossless": -0.406060606060606,
+      "lossy": -0.7818181818181817
+    },
+    "pairwise_ranking_accuracy": {
+      "lossless": 0.8060606060606059,
+      "lossy": 0.5636363636363636
+    },
+    "top2_hit_rate": {
+      "lossless": 0.6969696969696969,
+      "lossy": 0.7212121212121211
+    },
+    "bottom2_hit_rate": {
+      "lossless": 0.24848484848484845,
+      "lossy": -0.05454545454545454
+    }
+  },
+  "correlations_note": "Descriptive only. The model set is small and the blends share members.",
+  "ensemble": [
+    {
+      "battery": "lossless",
+      "lossless_blend_minus_lossy_blend": -76.99919586774061,
+      "ci_low": -221.37184057149216,
+      "ci_high": 56.253598436606765,
+      "corrected_gap": -76.99919586774061,
+      "corrected_ci_low": -221.37184057149216,
+      "corrected_ci_high": 56.253598436606765,
+      "lossless_blend_daily_mean_mae": 12.318719791990794,
+      "lossy_blend_daily_mean_mae": 4.152177846248494,
+      "lossless_blend_demeaned_mae": 6.750330578900847,
+      "lossy_blend_demeaned_mae": 5.031584642192734,
+      "lossless_blend_spread_mae": 9.160103551837429,
+      "lossy_blend_spread_mae": 6.818522231709061
+    },
+    {
+      "battery": "lossy",
+      "lossless_blend_minus_lossy_blend": -418.13111311273883,
+      "ci_low": -643.0576728442617,
+      "ci_high": -195.76829822993977,
+      "corrected_gap": -150.23957050668656,
+      "corrected_ci_low": -262.5457569747287,
+      "corrected_ci_high": 7.347696273764124,
+      "lossless_blend_daily_mean_mae": 12.318719791990794,
+      "lossy_blend_daily_mean_mae": 4.152177846248494,
+      "lossless_blend_demeaned_mae": 6.750330578900847,
+      "lossy_blend_demeaned_mae": 5.031584642192734,
+      "lossless_blend_spread_mae": 9.160103551837429,
+      "lossy_blend_spread_mae": 6.818522231709061
+    }
+  ],
+  "models": {
+    "mean7": {
+      "forecast": {
+        "mae": 8.581724828192641,
+        "daily_mean_mae": 7.759877299332612,
+        "demeaned_mae": 6.247881181231963,
+        "pairwise_spread_mae": 8.373199896597967,
+        "pairwise_ranking_accuracy": 0.9120488983236952,
+        "top2_hit_rate": 0.7777777777777778,
+        "bottom2_hit_rate": 0.47474747474747475
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 58900.32407633752,
+          "oracle_pct": 95.1283916218919
+        },
+        "lossy": {
+          "revenue_usd": 52976.21248385598,
+          "oracle_pct": 94.99077110169641
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56659.47779748645,
+          "oracle_pct": 95.70863465518536
+        },
+        "lossy": {
+          "revenue_usd": 49272.433688206496,
+          "oracle_pct": 94.6783054767318
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 58900.32407633752,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 52856.08285047156,
+          "delta_usd": -120.12963338441703,
+          "delta_oracle_pp": -0.21540246031796492,
+          "ci": [
+            -298.0710142811429,
+            -4.438483365248841
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56659.47779748645,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49100.097969109236,
+          "delta_usd": -172.33571909725646,
+          "delta_oracle_pp": -0.3311477155866096,
+          "ci": [
+            -390.27653854122605,
+            -27.204658951442173
+          ]
+        }
+      }
+    },
+    "daytype": {
+      "forecast": {
+        "mae": 8.312378670875422,
+        "daily_mean_mae": 7.470118692760943,
+        "demeaned_mae": 5.930867519272588,
+        "pairwise_spread_mae": 7.958427140279609,
+        "pairwise_ranking_accuracy": 0.9131835151160237,
+        "top2_hit_rate": 0.7828282828282829,
+        "bottom2_hit_rate": 0.46464646464646464
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 58858.379883829664,
+          "oracle_pct": 95.06064864027466
+        },
+        "lossy": {
+          "revenue_usd": 53343.5752584709,
+          "oracle_pct": 95.64948322169487
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56604.247813346796,
+          "oracle_pct": 95.61534070720853
+        },
+        "lossy": {
+          "revenue_usd": 49423.830354170175,
+          "oracle_pct": 94.9692182390072
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 58858.379883829664,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53318.39190387509,
+          "delta_usd": -25.183354595809547,
+          "delta_oracle_pp": -0.04515585693696762,
+          "ci": [
+            -178.0856189255595,
+            117.25195637052792
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56604.247813346796,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49433.2425638853,
+          "delta_usd": 9.41220971513195,
+          "delta_oracle_pp": 0.01808581391086474,
+          "ci": [
+            -148.82629504243022,
+            161.16292850273712
+          ]
+        }
+      }
+    },
+    "tf_03": {
+      "forecast": {
+        "mae": 6.5450308989367505,
+        "daily_mean_mae": 4.362059547417895,
+        "demeaned_mae": 5.8676737675312065,
+        "pairwise_spread_mae": 7.964364629761801,
+        "pairwise_ranking_accuracy": 0.9283178391040188,
+        "top2_hit_rate": 0.7196969696969697,
+        "bottom2_hit_rate": 0.5959595959595959
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 59058.98257366284,
+          "oracle_pct": 95.38463686169978
+        },
+        "lossy": {
+          "revenue_usd": 53214.116946364025,
+          "oracle_pct": 95.41735366172863
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56818.13629481177,
+          "oracle_pct": 95.97663903407718
+        },
+        "lossy": {
+          "revenue_usd": 49261.1488471127,
+          "oracle_pct": 94.65662135130184
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 59058.98257366284,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53208.90161450338,
+          "delta_usd": -5.21533186065183,
+          "delta_oracle_pp": -0.00935152536896694,
+          "ci": [
+            -58.83121665958507,
+            43.77508233282511
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56818.13629481177,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 48474.075532070885,
+          "delta_usd": -787.0733150418263,
+          "delta_oracle_pp": -1.512382526620565,
+          "ci": [
+            -1996.8324193597493,
+            70.589522842687
+          ]
+        }
+      }
+    },
+    "tl_spo_a0": {
+      "forecast": {
+        "mae": 26.238848935726953,
+        "daily_mean_mae": 23.794486828834454,
+        "demeaned_mae": 8.04487778321919,
+        "pairwise_spread_mae": 10.863001152317818,
+        "pairwise_ranking_accuracy": 0.9274394261035064,
+        "top2_hit_rate": 0.7474747474747475,
+        "bottom2_hit_rate": 0.5833333333333334
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 58827.73034159973,
+          "oracle_pct": 95.01114735650411
+        },
+        "lossy": {
+          "revenue_usd": 52352.58326549678,
+          "oracle_pct": 93.87255185656745
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56586.88406274865,
+          "oracle_pct": 95.58601002985598
+        },
+        "lossy": {
+          "revenue_usd": 47123.30557407235,
+          "oracle_pct": 90.54869804986487
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 58827.73034159973,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 52992.284963396865,
+          "delta_usd": 639.7016979000771,
+          "delta_oracle_pp": 1.1470385425743785,
+          "ci": [
+            314.67149515081314,
+            1015.9825803425608
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56586.88406274865,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 48176.61428984186,
+          "delta_usd": 1053.3087157695015,
+          "delta_oracle_pp": 2.0239610039152285,
+          "ci": [
+            582.9409187170055,
+            1363.669900636362
+          ]
+        }
+      }
+    },
+    "tl_spo_a0.5": {
+      "forecast": {
+        "mae": 7.239669730082361,
+        "daily_mean_mae": 3.8669086589425987,
+        "demeaned_mae": 6.707679376234895,
+        "pairwise_spread_mae": 9.164860968510428,
+        "pairwise_ranking_accuracy": 0.9263414098528658,
+        "top2_hit_rate": 0.7449494949494949,
+        "bottom2_hit_rate": 0.5732323232323232
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 58774.65269495097,
+          "oracle_pct": 94.92542302075634
+        },
+        "lossy": {
+          "revenue_usd": 52981.1030975179,
+          "oracle_pct": 94.99954038022963
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56533.80641609988,
+          "oracle_pct": 95.49635178927667
+        },
+        "lossy": {
+          "revenue_usd": 49000.48965708646,
+          "oracle_pct": 94.15575771272476
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 58774.65269495097,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 52936.98851412529,
+          "delta_usd": -44.114583392618215,
+          "delta_oracle_pp": -0.0791011304285278,
+          "ci": [
+            -124.29457362110657,
+            5.231643583673541
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56533.80641609988,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 48948.7322929253,
+          "delta_usd": -51.757364161158314,
+          "delta_oracle_pp": -0.09945316616040215,
+          "ci": [
+            -122.73763778696376,
+            15.172627337780549
+          ]
+        }
+      }
+    },
+    "dfl_44": {
+      "forecast": {
+        "mae": 7.357543175019865,
+        "daily_mean_mae": 4.743496732497231,
+        "demeaned_mae": 6.283034114009566,
+        "pairwise_spread_mae": 8.488232174524518,
+        "pairwise_ranking_accuracy": 0.92672571554059,
+        "top2_hit_rate": 0.7676767676767676,
+        "bottom2_hit_rate": 0.5454545454545454
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 58860.78918623228,
+          "oracle_pct": 95.06453984233654
+        },
+        "lossy": {
+          "revenue_usd": 53241.71223102098,
+          "oracle_pct": 95.46683431059785
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 56619.94290738119,
+          "oracle_pct": 95.64185270624576
+        },
+        "lossy": {
+          "revenue_usd": 49330.48824057288,
+          "oracle_pct": 94.78985885925884
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 58860.78918623228,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53150.32901920148,
+          "delta_usd": -91.38321181949337,
+          "delta_oracle_pp": -0.16385772688314884,
+          "ci": [
+            -140.66642026492462,
+            -30.7362695924514
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 56619.94290738119,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49288.912505917564,
+          "delta_usd": -41.575734655311294,
+          "delta_oracle_pp": -0.07988889144433062,
+          "ci": [
+            -78.39777945953924,
+            14.127235085564184
+          ]
+        }
+      }
+    },
+    "e5fourier_dfl": {
+      "forecast": {
+        "mae": 26.312619906987855,
+        "daily_mean_mae": 23.990322585133192,
+        "demeaned_mae": 8.374580568367469,
+        "pairwise_spread_mae": 11.364408671027139,
+        "pairwise_ranking_accuracy": 0.9280982358538906,
+        "top2_hit_rate": 0.7752525252525253,
+        "bottom2_hit_rate": 0.5757575757575758
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 59295.50676732093,
+          "oracle_pct": 95.76664097585707
+        },
+        "lossy": {
+          "revenue_usd": 52906.08912433461,
+          "oracle_pct": 94.8650340646214
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 57054.660488469846,
+          "oracle_pct": 96.37617338416145
+        },
+        "lossy": {
+          "revenue_usd": 48760.28203291129,
+          "oracle_pct": 93.69419230754487
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 59295.50676732093,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53400.72485893771,
+          "delta_usd": 494.6357346030968,
+          "delta_oracle_pp": 0.8869231611965601,
+          "ci": [
+            210.84363206825347,
+            781.6711601426858
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 57054.660488469846,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49364.504607238785,
+          "delta_usd": 604.2225743274942,
+          "delta_oracle_pp": 1.1610299144165956,
+          "ci": [
+            334.23319140458005,
+            851.4792498198153
+          ]
+        }
+      }
+    },
+    "e1full_mse": {
+      "forecast": {
+        "mae": 6.062417257177565,
+        "daily_mean_mae": 4.2922633579267,
+        "demeaned_mae": 5.058273890541084,
+        "pairwise_spread_mae": 6.81218248137398,
+        "pairwise_ranking_accuracy": 0.9301478661884196,
+        "top2_hit_rate": 0.8106060606060606,
+        "bottom2_hit_rate": 0.5833333333333334
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 59363.35306795954,
+          "oracle_pct": 95.87621778308961
+        },
+        "lossy": {
+          "revenue_usd": 53593.09633625454,
+          "oracle_pct": 96.09689534259756
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 57115.22746853204,
+          "oracle_pct": 96.47848253335022
+        },
+        "lossy": {
+          "revenue_usd": 49754.59885130786,
+          "oracle_pct": 95.6047987953128
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 59363.35306795954,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53587.43683702106,
+          "delta_usd": -5.65949923347641,
+          "delta_oracle_pp": -0.010147954544715947,
+          "ci": [
+            -75.23519580021089,
+            65.13264711630323
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 57115.22746853204,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49792.674330949536,
+          "delta_usd": 38.07547964167914,
+          "delta_oracle_pp": 0.07316305736996362,
+          "ci": [
+            -8.04164001050286,
+            107.45209626030882
+          ]
+        }
+      }
+    },
+    "blend_lossless": {
+      "forecast": {
+        "mae": 14.245300013647178,
+        "daily_mean_mae": 12.318719791990794,
+        "demeaned_mae": 6.750330578900847,
+        "pairwise_spread_mae": 9.160103551837429,
+        "pairwise_ranking_accuracy": 0.931007978918088,
+        "top2_hit_rate": 0.7954545454545454,
+        "bottom2_hit_rate": 0.5782828282828283
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 59519.26371275767,
+          "oracle_pct": 96.12802503727644
+        },
+        "lossy": {
+          "revenue_usd": 53475.32176451781,
+          "oracle_pct": 95.88571570439952
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 57278.417433906594,
+          "oracle_pct": 96.75414142366422
+        },
+        "lossy": {
+          "revenue_usd": 49565.228065156996,
+          "oracle_pct": 95.24091774058317
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 59519.26371275767,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53707.36329757164,
+          "delta_usd": 232.04153305383875,
+          "delta_oracle_pp": 0.41606983812066517,
+          "ci": [
+            84.27390658333093,
+            425.66853152378695
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 57278.417433906594,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 49797.19226061426,
+          "delta_usd": 231.9641954572621,
+          "delta_oracle_pp": 0.4457254353649604,
+          "ci": [
+            53.594507553584876,
+            447.8124660774877
+          ]
+        }
+      }
+    },
+    "blend_lossy": {
+      "forecast": {
+        "mae": 5.906077459791291,
+        "daily_mean_mae": 4.152177846248494,
+        "demeaned_mae": 5.031584642192734,
+        "pairwise_spread_mae": 6.818522231709061,
+        "pairwise_ranking_accuracy": 0.9326733035648928,
+        "top2_hit_rate": 0.8131313131313131,
+        "bottom2_hit_rate": 0.5707070707070707
+      },
+      "free": {
+        "lossless": {
+          "revenue_usd": 59596.2629086254,
+          "oracle_pct": 96.25238444911233
+        },
+        "lossy": {
+          "revenue_usd": 53893.45287763054,
+          "oracle_pct": 96.63545969314337
+        }
+      },
+      "fixed": {
+        "lossless": {
+          "revenue_usd": 57355.41662977433,
+          "oracle_pct": 96.88420771076252
+        },
+        "lossy": {
+          "revenue_usd": 50042.32933280593,
+          "oracle_pct": 96.15768064796546
+        }
+      },
+      "oracle_correction_free": {
+        "lossless": {
+          "revenue_usd": 59596.2629086254,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 53857.60286807832,
+          "delta_usd": -35.85000955221358,
+          "delta_oracle_pp": -0.06428205965848767,
+          "ci": [
+            -99.36935732886245,
+            18.43605470603376
+          ]
+        }
+      },
+      "oracle_correction_fixed": {
+        "lossless": {
+          "revenue_usd": 57355.41662977433,
+          "delta_usd": 0.0,
+          "delta_oracle_pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lossy": {
+          "revenue_usd": 50024.45283180913,
+          "delta_usd": -17.876500996791762,
+          "delta_oracle_pp": -0.034350177077501653,
+          "ci": [
+            -79.37958606049301,
+            56.65170300524526
+          ]
+        }
+      }
+    }
+  }
+}
